@@ -1,4 +1,4 @@
-# 🐍 SnakeGame — 6 Languages, 1 Architecture (raylib 5.5.0)
+# 🐍 SnakeGame — 7 Languages, 1 Architecture (raylib 5.5.0)
 
 [![CI](https://github.com/jusix08062004/SnakeGame/actions/workflows/ci.yml/badge.svg)](https://github.com/jusix08062004/SnakeGame/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/jusix08062004/SnakeGame?color=22b14c)](https://github.com/jusix08062004/SnakeGame/releases/latest)
@@ -7,7 +7,7 @@
 
 > **Автор проекта:** **JusiX** ([@jusix08062004](https://github.com/jusix08062004))
 
-Классическая 2D-аркада «Змейка» на базе **raylib 5.5.0**, реализованная по единой модульной архитектуре на **шести языках программирования**: **C++20**, **C# (.NET 10)**, **C3**, **Spice**, **PascalABC.NET** и **Raku++**.
+Классическая 2D-аркада «Змейка» на базе **raylib 5.5.0**, реализованная по единой модульной архитектуре на **семи языках программирования**: **C++20**, **C# (.NET 10)**, **C3**, **Spice**, **PascalABC.NET**, **Raku++** и **Zig**.
 
 ---
 
@@ -35,6 +35,7 @@
 | **Spice** | [`implementations/spice`](implementations/spice) | C-мост `raylib_bridge.c` + `raylibdll.lib` | C byte-массивы (`assets_data.c`) + `app.o` | `SnakeGame-Spice.exe` |
 | **PascalABC.NET** | [`implementations/pascalabc`](implementations/pascalabc) | Прямой P/Invoke к `raylib.dll` (x64) | `{$resource ...}` + `{$mainresource}` | `SnakeGame.exe` |
 | **Raku++** | [`implementations/rakupp`](implementations/rakupp) | `NativeCall` + `raylib_raku_bridge.dll` | Вшито в bridge DLL (`assets_data.c`) | `SnakeGame.raku` + `run.bat` |
+| **Zig** | [`implementations/zig`](implementations/zig) | Прямой C ABI (`extern fn` + `raylibdll.lib`) | `@embedFile(...)` (`assets.zig`) + `app.obj` | `SnakeGame-Zig.exe` |
 
 ---
 
@@ -61,7 +62,7 @@
 # Собрать все доступные языки (Release x64)
 .\build.ps1
 
-# Собрать конкретный язык (cpp, csharp, c3, spice, pascalabc, rakupp)
+# Собрать конкретный язык (cpp, csharp, c3, spice, pascalabc, rakupp, zig)
 .\build.ps1 -Target c3
 
 # Собрать все цели и упаковать релизные архивы в dist/

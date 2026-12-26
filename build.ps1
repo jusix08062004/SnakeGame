@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    Unified build and packaging script for SnakeGame across all 6 language implementations.
+    Unified build and packaging script for SnakeGame across all 7 language implementations.
 .PARAMETER Target
-    Target to build: all, cpp, csharp, c3, spice, pascalabc, rakupp.
+    Target to build: all, cpp, csharp, c3, spice, pascalabc, rakupp, zig.
 .PARAMETER Configuration
     Build configuration for C++ and C#: Release (default) or Debug.
 .PARAMETER Package
@@ -12,7 +12,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('all', 'cpp', 'csharp', 'c3', 'spice', 'pascalabc', 'rakupp')]
+    [ValidateSet('all', 'cpp', 'csharp', 'c3', 'spice', 'pascalabc', 'rakupp', 'zig')]
     [string]$Target = 'all',
 
     [ValidateSet('Release', 'Debug')]
@@ -96,7 +96,7 @@ function Stage-Raylib {
     }
 }
 
-$targetsToRun = if ($Target -eq 'all') { @('cpp', 'csharp', 'c3', 'spice', 'pascalabc', 'rakupp') } else { @($Target) }
+$targetsToRun = if ($Target -eq 'all') { @('cpp', 'csharp', 'c3', 'spice', 'pascalabc', 'rakupp', 'zig') } else { @($Target) }
 
 if ($Package) {
     if ($Target -eq 'all' -and (Test-Path $DistDir)) { Remove-Item $DistDir -Recurse -Force }
@@ -306,6 +306,52 @@ if ($targetsToRun -contains 'rakupp') {
             Add-Result 'Raku++' 'PASS' $dll
         } catch {
             Add-Result 'Raku++' 'FAIL' $_.Exception.Message
+        }
+    }
+}
+
+# 7. Zig
+if ($targetsToRun -contains 'zig') {
+    $zigDir = Join-Path $Root 'implementations\zig'
+    $zig = Resolve-ExePath 'zig' @("$env:LOCALAPPDATA\Microsoft\WinGet\Links\zig.exe")
+    if (-not $zig) {
+        Add-Result 'Zig' ($(if ($Strict -or $Target -eq 'zig') { 'FAIL' } else { 'SKIP' })) 'zig not found'
+    } else {
+        try {
+            Stage-SharedResources -ImplDir $zigDir -ResSubdir 'resources'
+            Stage-Raylib -ImplDir $zigDir -CopyDllToRoot
+            $resObj = Join-Path $zigDir 'resources\app.obj'
+            $windres = Get-Command windres -ErrorAction SilentlyContinue
+            if ($windres -and (Test-Path (Join-Path $zigDir 'resources\app.rc'))) {
+                & $windres.Source -I (Join-Path $zigDir 'resources') -i (Join-Path $zigDir 'resources\app.rc') -O coff -o $resObj
+                if ($LASTEXITCODE -ne 0) { throw "windres exited with $LASTEXITCODE" }
+            } elseif ((Get-Command rc -ErrorAction SilentlyContinue) -and (Get-Command cvtres -ErrorAction SilentlyContinue)) {
+                $resTmp = Join-Path $zigDir 'resources\app.res'
+                & rc /nologo /i (Join-Path $zigDir 'resources') /fo $resTmp (Join-Path $zigDir 'resources\app.rc')
+                if ($LASTEXITCODE -ne 0) { throw "rc.exe exited with $LASTEXITCODE" }
+                & cvtres /NOLOGO /MACHINE:X64 "/OUT:$resObj" $resTmp
+                if ($LASTEXITCODE -ne 0) { throw "cvtres.exe exited with $LASTEXITCODE" }
+            }
+            $zigArgs = @('build-exe', 'SnakeGame.zig')
+            if (Test-Path $resObj) { $zigArgs += 'resources\app.obj' }
+            $zigArgs += @('libs\raylibdll.lib', '-lc', '-OReleaseFast', '--subsystem', 'windows', '--name', 'SnakeGame-Zig')
+            Push-Location $zigDir
+            try {
+                & $zig @zigArgs
+                if ($LASTEXITCODE -ne 0) { throw "zig build-exe exited with $LASTEXITCODE" }
+            } finally { Pop-Location }
+            $exe = Join-Path $zigDir 'SnakeGame-Zig.exe'
+            if ($Package) {
+                $pkgDir = Join-Path $DistDir 'SnakeGame-Zig'
+                if (Test-Path $pkgDir) { Remove-Item $pkgDir -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
+                Copy-Item $exe $pkgDir -Force
+                Copy-Item (Join-Path $zigDir 'raylib.dll') $pkgDir -Force
+                Compress-Archive -Path "$pkgDir\*" -DestinationPath (Join-Path $DistDir 'SnakeGame-Zig-win-x64.zip') -Force
+            }
+            Add-Result 'Zig' 'PASS' $exe
+        } catch {
+            Add-Result 'Zig' 'FAIL' $_.Exception.Message
         }
     }
 }

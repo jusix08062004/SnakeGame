@@ -53,6 +53,14 @@ jobs:
           $rakuBin = (Get-ChildItem "$env:TEMP\rakupp" -Filter "rakupp.exe" -Recurse | Select-Object -First 1).DirectoryName
           echo "$rakuBin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Install Zig Compiler
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip" -OutFile "$env:TEMP\zig.zip"
+          Expand-Archive -Path "$env:TEMP\zig.zip" -DestinationPath "$env:TEMP\zig" -Force
+          $zigBin = (Get-ChildItem "$env:TEMP\zig" -Filter "zig.exe" -Recurse | Select-Object -First 1).DirectoryName
+          echo "$zigBin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Build all targets
         shell: pwsh
         run: |

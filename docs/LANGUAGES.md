@@ -32,3 +32,8 @@
 - **Среда**: `rakupp 5.13.0` (`x86_64-win32`, `libffi-8.dll`).
 - **FFI**: `NativeCall` к `raylib_raku_bridge.dll` (скомпилированной MSVC `cl.exe` со статической `raylib.lib` и встроенными ассетами), т. к. Raku++ `NativeCall` не поддерживает передачу/возврат C-структур по значению.
 - **Запуск**: `run.bat` или `rakupp -I lib SnakeGame.raku`.
+
+## 7. Zig (`implementations/zig`)
+- **Компилятор**: `zig 0.17.1+` (`x86_64-windows-gnu`, `-OReleaseFast`, `--subsystem windows`).
+- **FFI**: прямой C ABI (`extern fn` и `extern struct` в `src/raylib.zig`) к `raylibdll.lib` + `raylib.dll` без обёрточного C-моста.
+- **Ресурсы**: встраиваются на этапе компиляции через `@embedFile("resources/...")` в `assets.zig`; иконка и `VERSIONINFO` линкуются из `resources/app.obj`.
