@@ -186,19 +186,18 @@ class SnakeWorld:
 
     def _step_once(self) -> StepEvents:
         ev = StepEvents()
-        if self.dir_queue:
-            self.head.dir = self.dir_queue.popleft()
-        if self.head.dir == Direction.STOP:
+        step_dir = self.dir_queue.popleft() if self.dir_queue else self.head.dir
+        if step_dir == Direction.STOP:
             return ev
 
         nx, ny = self.head.x, self.head.y
-        if self.head.dir == Direction.LEFT:
+        if step_dir == Direction.LEFT:
             nx -= 1
-        elif self.head.dir == Direction.RIGHT:
+        elif step_dir == Direction.RIGHT:
             nx += 1
-        elif self.head.dir == Direction.UP:
+        elif step_dir == Direction.UP:
             ny -= 1
-        elif self.head.dir == Direction.DOWN:
+        elif step_dir == Direction.DOWN:
             ny += 1
 
         if self.mode == GameMode.WALLS:
@@ -221,6 +220,7 @@ class SnakeWorld:
             self._spawn_particles(self.head.x, self.head.y, 255, 70, 60, 22)
             return ev
 
+        self.head.dir = step_dir
         prev_x, prev_y, prev_dir = self.head.x, self.head.y, self.head.dir
         old_last = self.tail[-1]
         old_last_x, old_last_y = old_last.x, old_last.y
@@ -275,6 +275,12 @@ class SnakeWorld:
             self.bonus_timer -= dt
             if self.bonus_timer <= 0.0:
                 self.bonus_active = False
+
+        if self.head.dir == Direction.STOP:
+            if self.dir_queue:
+                self.step_timer = 0.0
+                return self._step_once()
+            return StepEvents()
 
         self.step_timer += dt
         if self.step_timer >= self.step_interval:

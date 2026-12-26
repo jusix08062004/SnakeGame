@@ -208,16 +208,17 @@ func (w *SnakeWorld) updateVisualFX(dt float32) {
 
 func (w *SnakeWorld) stepOnce() StepEvents {
 	var ev StepEvents
+	stepDir := w.Head.Dir
 	if len(w.DirQueue) > 0 {
-		w.Head.Dir = w.DirQueue[0]
+		stepDir = w.DirQueue[0]
 		w.DirQueue = w.DirQueue[1:]
 	}
-	if w.Head.Dir == DirStop {
+	if stepDir == DirStop {
 		return ev
 	}
 
 	nx, ny := w.Head.X, w.Head.Y
-	switch w.Head.Dir {
+	switch stepDir {
 	case DirLeft:
 		nx--
 	case DirRight:
@@ -251,6 +252,7 @@ func (w *SnakeWorld) stepOnce() StepEvents {
 		return ev
 	}
 
+	w.Head.Dir = stepDir
 	prevX, prevY, prevDir := w.Head.X, w.Head.Y, w.Head.Dir
 	oldLastX, oldLastY := w.Tail[len(w.Tail)-1].X, w.Tail[len(w.Tail)-1].Y
 
@@ -314,6 +316,14 @@ func (w *SnakeWorld) Update(dt float32, isPlaying bool) StepEvents {
 		if w.BonusTimer <= 0 {
 			w.BonusActive = false
 		}
+	}
+
+	if w.Head.Dir == DirStop {
+		if len(w.DirQueue) > 0 {
+			w.StepTimer = 0
+			return w.stepOnce()
+		}
+		return StepEvents{}
 	}
 
 	w.StepTimer += dt

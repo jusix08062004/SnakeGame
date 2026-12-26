@@ -176,19 +176,17 @@ end
 function World:stepOnce()
     local events = { ateFruit = false, ateBonus = false, crashed = false, won = false }
 
-    if #self.dirQueue > 0 then
-        self.head.dir = table.remove(self.dirQueue, 1)
-    end
-    if self.head.dir == T.DIR_STOP then
+    local stepDir = (#self.dirQueue > 0) and table.remove(self.dirQueue, 1) or self.head.dir
+    if stepDir == T.DIR_STOP then
         return events
     end
 
     local nx = self.head.x
     local ny = self.head.y
-    if self.head.dir == T.DIR_LEFT then nx = nx - 1
-    elseif self.head.dir == T.DIR_RIGHT then nx = nx + 1
-    elseif self.head.dir == T.DIR_UP then ny = ny - 1
-    elseif self.head.dir == T.DIR_DOWN then ny = ny + 1
+    if stepDir == T.DIR_LEFT then nx = nx - 1
+    elseif stepDir == T.DIR_RIGHT then nx = nx + 1
+    elseif stepDir == T.DIR_UP then ny = ny - 1
+    elseif stepDir == T.DIR_DOWN then ny = ny + 1
     end
 
     if self.mode == T.MODE_WALLS then
@@ -214,6 +212,7 @@ function World:stepOnce()
         return events
     end
 
+    self.head.dir = stepDir
     local prevX, prevY, prevDir = self.head.x, self.head.y, self.head.dir
     local oldLastX = self.tail[#self.tail].x
     local oldLastY = self.tail[#self.tail].y
@@ -280,6 +279,14 @@ function World:update(dt, isPlaying)
         if self.bonusTimer <= 0.0 then
             self.bonusActive = false
         end
+    end
+
+    if self.head.dir == T.DIR_STOP then
+        if #self.dirQueue > 0 then
+            self.stepTimer = 0.0
+            return self:stepOnce()
+        end
+        return { ateFruit = false, ateBonus = false, crashed = false, won = false }
     end
 
     self.stepTimer = self.stepTimer + dt

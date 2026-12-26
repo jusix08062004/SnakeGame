@@ -241,16 +241,14 @@ impl SnakeWorld {
 
     fn step_once(&mut self, rl: &RaylibHandle) -> StepEvents {
         let mut ev = StepEvents::default();
-        if let Some(next_dir) = self.dir_queue.pop_front() {
-            self.head.dir = next_dir;
-        }
-        if self.head.dir == Direction::Stop {
+        let step_dir = self.dir_queue.pop_front().unwrap_or(self.head.dir);
+        if step_dir == Direction::Stop {
             return ev;
         }
 
         let mut nx = self.head.x;
         let mut ny = self.head.y;
-        match self.head.dir {
+        match step_dir {
             Direction::Left => nx -= 1,
             Direction::Right => nx += 1,
             Direction::Up => ny -= 1,
@@ -281,6 +279,7 @@ impl SnakeWorld {
             return ev;
         }
 
+        self.head.dir = step_dir;
         let prev_head = self.head;
         let old_last = *self.tail.last().unwrap();
 
@@ -342,6 +341,14 @@ impl SnakeWorld {
             if self.bonus_timer <= 0.0 {
                 self.bonus_active = false;
             }
+        }
+
+        if self.head.dir == Direction::Stop {
+            if !self.dir_queue.is_empty() {
+                self.step_timer = 0.0;
+                return self.step_once(rl);
+            }
+            return StepEvents::default();
         }
 
         self.step_timer += dt;
