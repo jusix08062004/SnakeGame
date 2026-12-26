@@ -14,17 +14,45 @@ extern const unsigned char ASSET_BG_MP3[];
 extern const int ASSET_BG_MP3_LEN;
 
 static RenderTexture2D g_canvas;
+static RenderTexture2D g_menuBgTex;
+static RenderTexture2D g_boardBgTex;
 static Texture2D g_spriteSheet;
 static Rectangle g_tiles[9];
+static int g_gameWidth = 600;
+static int g_gameHeight = 640;
 
 static Sound g_eatSound;
 static Sound g_gameOverSound;
 static Music g_bgMusic;
+static int g_audioInitialized = 0;
+static int g_musicPlaying = 0;
+static double g_masterVol = 1.0;
+
+static void rl_ensure_audio(void) {
+    if (g_audioInitialized) return;
+    g_audioInitialized = 1;
+
+    InitAudioDevice();
+    Wave eatWave = LoadWaveFromMemory(".wav", ASSET_EAT_WAV, ASSET_EAT_WAV_LEN);
+    g_eatSound = LoadSoundFromWave(eatWave);
+    UnloadWave(eatWave);
+
+    Wave goWave = LoadWaveFromMemory(".wav", ASSET_GAMEOVER_WAV, ASSET_GAMEOVER_WAV_LEN);
+    g_gameOverSound = LoadSoundFromWave(goWave);
+    UnloadWave(goWave);
+
+    g_bgMusic = LoadMusicStreamFromMemory(".mp3", ASSET_BG_MP3, ASSET_BG_MP3_LEN);
+    g_bgMusic.looping = true;
+    SetMasterVolume((float)g_masterVol);
+}
 
 void rl_init_all(int width, int height, const char* title) {
+    g_gameWidth = width;
+    g_gameHeight = height;
+
+    SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(width, height, title);
     SetTargetFPS(60);
-    SetWindowState(FLAG_WINDOW_RESIZABLE);
     SetExitKey(KEY_NULL);
 
     Image icon = LoadImageFromMemory(".png", ASSET_SNAKE_ICON_PNG, ASSET_SNAKE_ICON_PNG_LEN);
@@ -39,10 +67,32 @@ void rl_init_all(int width, int height, const char* title) {
     g_canvas = LoadRenderTexture(width, height);
     SetTextureFilter(g_canvas.texture, TEXTURE_FILTER_BILINEAR);
 
+    // Pre-bake static menu gradient and 20x20 checkerboard once.
+    g_menuBgTex = LoadRenderTexture(width, height);
+    BeginTextureMode(g_menuBgTex);
+    for (int y = 0; y < height; y += 4) {
+        unsigned char g = (unsigned char)(18 + y * 34 / height);
+        DrawRectangle(0, y, width, 4, (Color){ 10, g, 18, 255 });
+    }
+    EndTextureMode();
+
+    g_boardBgTex = LoadRenderTexture(width, width);
+    BeginTextureMode(g_boardBgTex);
+    ClearBackground((Color){ 38, 114, 56, 255 });
+    const Color light = { 46, 132, 66, 255 };
+    const int cellSize = width / 20;
+    for (int row = 0; row < 20; ++row) {
+        for (int col = 0; col < 20; ++col) {
+            if ((row + col) % 2 != 0) {
+                DrawRectangle(col * cellSize, row * cellSize, cellSize, cellSize, light);
+            }
+        }
+    }
+    EndTextureMode();
+
     float stride = (float)g_spriteSheet.width / 3.0f;
     float pad = stride * (8.0f / 144.0f);
     float tile = stride - 2.0f * pad;
-    // Tile IDs: 0=Head, 1=DeadHead, 2=Straight, 3=Tail, 4=Fruit, 5=CornerTL, 6=CornerTR, 7=CornerBL, 8=CornerBR
     g_tiles[0] = (Rectangle){ 0.0f * stride + pad, 0.0f * stride + pad, tile, tile };
     g_tiles[1] = (Rectangle){ 0.0f * stride + pad, 1.0f * stride + pad, tile, tile };
     g_tiles[2] = (Rectangle){ 2.0f * stride + pad, 2.0f * stride + pad, tile, tile };
@@ -52,28 +102,19 @@ void rl_init_all(int width, int height, const char* title) {
     g_tiles[6] = (Rectangle){ 2.0f * stride + pad, 0.0f * stride + pad, tile, tile };
     g_tiles[7] = (Rectangle){ 1.0f * stride + pad, 1.0f * stride + pad, tile, tile };
     g_tiles[8] = (Rectangle){ 2.0f * stride + pad, 1.0f * stride + pad, tile, tile };
-
-    InitAudioDevice();
-    Wave eatWave = LoadWaveFromMemory(".wav", ASSET_EAT_WAV, ASSET_EAT_WAV_LEN);
-    g_eatSound = LoadSoundFromWave(eatWave);
-    UnloadWave(eatWave);
-
-    Wave goWave = LoadWaveFromMemory(".wav", ASSET_GAMEOVER_WAV, ASSET_GAMEOVER_WAV_LEN);
-    g_gameOverSound = LoadSoundFromWave(goWave);
-    UnloadWave(goWave);
-
-    g_bgMusic = LoadMusicStreamFromMemory(".mp3", ASSET_BG_MP3, ASSET_BG_MP3_LEN);
-    g_bgMusic.looping = true;
-    SetMasterVolume(1.0f);
 }
 
 void rl_shutdown_all(void) {
+    UnloadRenderTexture(g_menuBgTex);
+    UnloadRenderTexture(g_boardBgTex);
     UnloadRenderTexture(g_canvas);
     UnloadTexture(g_spriteSheet);
-    UnloadSound(g_eatSound);
-    UnloadSound(g_gameOverSound);
-    UnloadMusicStream(g_bgMusic);
-    CloseAudioDevice();
+    if (g_audioInitialized) {
+        UnloadSound(g_eatSound);
+        UnloadSound(g_gameOverSound);
+        UnloadMusicStream(g_bgMusic);
+        CloseAudioDevice();
+    }
     CloseWindow();
 }
 
@@ -87,6 +128,14 @@ const char* rl_app_dir(void) { return GetApplicationDirectory(); }
 void rl_begin_canvas(int r, int g, int b) {
     BeginTextureMode(g_canvas);
     ClearBackground((Color){ (unsigned char)r, (unsigned char)g, (unsigned char)b, 255 });
+}
+
+void rl_draw_menu_bg(void) {
+    DrawTextureRec(g_menuBgTex.texture, (Rectangle){ 0.0f, 0.0f, (float)g_gameWidth, -(float)g_gameHeight }, (Vector2){ 0.0f, 0.0f }, WHITE);
+}
+
+void rl_draw_board_bg(double shakeX, double shakeY) {
+    DrawTextureRec(g_boardBgTex.texture, (Rectangle){ 0.0f, 0.0f, (float)g_gameWidth, -(float)g_gameWidth }, (Vector2){ (float)shakeX, (float)shakeY }, WHITE);
 }
 
 void rl_present_canvas(int gameWidth, int gameHeight) {
@@ -148,11 +197,33 @@ int rl_measure_text(const char* text, int fontSize) {
     return MeasureText(text, fontSize);
 }
 
-void rl_audio_update(void) { UpdateMusicStream(g_bgMusic); }
-void rl_audio_start_music(void) { StopMusicStream(g_bgMusic); PlayMusicStream(g_bgMusic); }
-void rl_audio_pause_music(void) { PauseMusicStream(g_bgMusic); }
-void rl_audio_resume_music(void) { ResumeMusicStream(g_bgMusic); }
-void rl_audio_stop_music(void) { StopMusicStream(g_bgMusic); }
-void rl_audio_play_eat(void) { PlaySound(g_eatSound); }
-void rl_audio_play_gameover(void) { PlaySound(g_gameOverSound); }
-void rl_audio_set_volume(double vol) { SetMasterVolume((float)vol); }
+void rl_audio_update(void) {
+    if (g_audioInitialized && g_musicPlaying) UpdateMusicStream(g_bgMusic);
+}
+void rl_audio_start_music(void) {
+    rl_ensure_audio();
+    StopMusicStream(g_bgMusic);
+    PlayMusicStream(g_bgMusic);
+    g_musicPlaying = 1;
+}
+void rl_audio_pause_music(void) {
+    if (!g_audioInitialized) return;
+    PauseMusicStream(g_bgMusic);
+    g_musicPlaying = 0;
+}
+void rl_audio_resume_music(void) {
+    if (!g_audioInitialized) return;
+    ResumeMusicStream(g_bgMusic);
+    g_musicPlaying = 1;
+}
+void rl_audio_stop_music(void) {
+    if (!g_audioInitialized) return;
+    StopMusicStream(g_bgMusic);
+    g_musicPlaying = 0;
+}
+void rl_audio_play_eat(void) { if (g_audioInitialized) PlaySound(g_eatSound); }
+void rl_audio_play_gameover(void) { if (g_audioInitialized) PlaySound(g_gameOverSound); }
+void rl_audio_set_volume(double vol) {
+    g_masterVol = vol;
+    if (g_audioInitialized) SetMasterVolume((float)vol);
+}

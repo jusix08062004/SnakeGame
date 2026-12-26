@@ -10,6 +10,8 @@ namespace SnakeGame_C_Sharp;
 internal sealed class Renderer : IDisposable
 {
     private readonly RenderTexture2D _canvas;
+    private readonly RenderTexture2D _menuBgTex;
+    private readonly RenderTexture2D _boardBgTex;
     private readonly Texture2D _spriteSheet;
 
     private readonly Rectangle _headSource;
@@ -33,6 +35,32 @@ internal sealed class Renderer : IDisposable
 
         _canvas = LoadRenderTexture(GameConstants.GameWidth, GameConstants.GameHeight);
         SetTextureFilter(_canvas.Texture, TextureFilter.Bilinear);
+
+        // Pre-bake static menu gradient and 20x20 checkerboard once.
+        _menuBgTex = LoadRenderTexture(GameConstants.GameWidth, GameConstants.GameHeight);
+        BeginTextureMode(_menuBgTex);
+        for (int y = 0; y < GameConstants.GameHeight; y += 4)
+        {
+            byte g = (byte)(18 + y * 34 / GameConstants.GameHeight);
+            DrawRectangle(0, y, GameConstants.GameWidth, 4, new Color((byte)10, g, (byte)18, (byte)255));
+        }
+        EndTextureMode();
+
+        _boardBgTex = LoadRenderTexture(GameConstants.BoardSize, GameConstants.BoardSize);
+        BeginTextureMode(_boardBgTex);
+        ClearBackground(new Color(38, 114, 56, 255));
+        Color light = new(46, 132, 66, 255);
+        for (int row = 0; row < GameConstants.CellCount; ++row)
+        {
+            for (int col = 0; col < GameConstants.CellCount; ++col)
+            {
+                if ((row + col) % 2 != 0)
+                {
+                    DrawRectangle(col * GameConstants.CellSize, row * GameConstants.CellSize, GameConstants.CellSize, GameConstants.CellSize, light);
+                }
+            }
+        }
+        EndTextureMode();
 
         float stride = _spriteSheet.Width / 3.0f;
         float pad = stride * (8.0f / 144.0f);
@@ -88,11 +116,7 @@ internal sealed class Renderer : IDisposable
 
     private void DrawMenu(GameMode menuMode, int highScore, bool muted, float time)
     {
-        for (int y = 0; y < GameConstants.GameHeight; y += 4)
-        {
-            byte g = (byte)(18 + y * 34 / GameConstants.GameHeight);
-            DrawRectangle(0, y, GameConstants.GameWidth, 4, new Color((byte)10, g, (byte)18, (byte)255));
-        }
+        DrawTextureRec(_menuBgTex.Texture, new Rectangle(0.0f, 0.0f, GameConstants.GameWidth, -GameConstants.GameHeight), Vector2.Zero, Color.White);
 
         float bob = MathF.Sin(time * 2.5f) * 4.0f;
         Rectangle decoDst = new(GameConstants.BoardSize * 0.5f - 36.0f, 95.0f + bob, 72.0f, 72.0f);
@@ -137,20 +161,7 @@ internal sealed class Renderer : IDisposable
             shakeY = MathF.Cos(world.ElapsedTime * 63.0f) * mag;
         }
 
-        Color dark = new(38, 114, 56, 255);
-        Color light = new(46, 132, 66, 255);
-        for (int row = 0; row < GameConstants.CellCount; ++row)
-        {
-            for (int col = 0; col < GameConstants.CellCount; ++col)
-            {
-                DrawRectangle(
-                    (int)(col * GameConstants.CellSize + shakeX),
-                    (int)(row * GameConstants.CellSize + shakeY),
-                    GameConstants.CellSize,
-                    GameConstants.CellSize,
-                    (row + col) % 2 == 0 ? dark : light);
-            }
-        }
+        DrawTextureRec(_boardBgTex.Texture, new Rectangle(0.0f, 0.0f, GameConstants.BoardSize, -GameConstants.BoardSize), new Vector2(shakeX, shakeY), Color.White);
 
         if (world.Mode == GameMode.Walls)
         {
@@ -317,6 +328,8 @@ internal sealed class Renderer : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        UnloadRenderTexture(_menuBgTex);
+        UnloadRenderTexture(_boardBgTex);
         UnloadRenderTexture(_canvas);
         UnloadTexture(_spriteSheet);
     }

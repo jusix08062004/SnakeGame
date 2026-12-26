@@ -8,6 +8,8 @@ const char[*] SPRITE_SHEET_DATA = $embed("../resources/snake_body.png");
 
 struct Renderer {
     RenderTexture2D canvas;
+    RenderTexture2D menu_bg_tex;
+    RenderTexture2D board_bg_tex;
     Texture2D sprite_sheet;
     Rectangle head_source;
     Rectangle head_dead_source;
@@ -29,6 +31,27 @@ fn void Renderer.init(&self) {
     self.canvas = raylib::load_render_texture(types::GAME_WIDTH, types::GAME_HEIGHT);
     raylib::set_texture_filter(self.canvas.texture, raylib::TEXTURE_FILTER_BILINEAR);
 
+    self.menu_bg_tex = raylib::load_render_texture(types::GAME_WIDTH, types::GAME_HEIGHT);
+    raylib::begin_texture_mode(self.menu_bg_tex);
+    for (int y = 0; y < types::GAME_HEIGHT; y += 4) {
+        char g = (char)(18 + y * 34 / types::GAME_HEIGHT);
+        raylib::draw_rectangle(0, y, types::GAME_WIDTH, 4, { 10, g, 18, 255 });
+    }
+    raylib::end_texture_mode();
+
+    self.board_bg_tex = raylib::load_render_texture(types::BOARD_SIZE, types::BOARD_SIZE);
+    raylib::begin_texture_mode(self.board_bg_tex);
+    raylib::clear_background({ 38, 114, 56, 255 });
+    Color light = { 46, 132, 66, 255 };
+    for (int row = 0; row < types::CELL_COUNT; row++) {
+        for (int col = 0; col < types::CELL_COUNT; col++) {
+            if ((row + col) % 2 != 0) {
+                raylib::draw_rectangle(col * types::CELL_SIZE, row * types::CELL_SIZE, types::CELL_SIZE, types::CELL_SIZE, light);
+            }
+        }
+    }
+    raylib::end_texture_mode();
+
     float stride = (float)self.sprite_sheet.width / 3.0f;
     float pad = stride * (8.0f / 144.0f);
     float tile = stride - 2.0f * pad;
@@ -44,6 +67,8 @@ fn void Renderer.init(&self) {
 }
 
 fn void Renderer.deinit(&self) {
+    raylib::unload_render_texture(self.menu_bg_tex);
+    raylib::unload_render_texture(self.board_bg_tex);
     raylib::unload_render_texture(self.canvas);
     raylib::unload_texture(self.sprite_sheet);
 }
@@ -82,10 +107,7 @@ fn void Renderer.draw(&self, SnakeWorld* world, GameState state, GameMode menu_m
 }
 
 fn void Renderer.draw_menu(&self, GameMode menu_mode, int high_score, bool muted, float time) {
-    for (int y = 0; y < types::GAME_HEIGHT; y += 4) {
-        char g = (char)(18 + y * 34 / types::GAME_HEIGHT);
-        raylib::draw_rectangle(0, y, types::GAME_WIDTH, 4, { 10, g, 18, 255 });
-    }
+    raylib::draw_texture_rec(self.menu_bg_tex.texture, { 0.0f, 0.0f, (float)types::GAME_WIDTH, -(float)types::GAME_HEIGHT }, { 0.0f, 0.0f }, raylib::WHITE);
 
     float bob = math::sin(time * 2.5f) * 4.0f;
     Rectangle deco_dst = { (float)types::BOARD_SIZE * 0.5f - 36.0f, 95.0f + bob, 72.0f, 72.0f };
@@ -126,18 +148,7 @@ fn void Renderer.draw_board_and_world(&self, SnakeWorld* world, GameState state,
         shake_y = math::cos(world.elapsed_time * 63.0f) * mag;
     }
 
-    Color dark = { 38, 114, 56, 255 };
-    Color light = { 46, 132, 66, 255 };
-    for (int row = 0; row < types::CELL_COUNT; row++) {
-        for (int col = 0; col < types::CELL_COUNT; col++) {
-            raylib::draw_rectangle(
-                (int)((float)(col * types::CELL_SIZE) + shake_x),
-                (int)((float)(row * types::CELL_SIZE) + shake_y),
-                types::CELL_SIZE,
-                types::CELL_SIZE,
-                ((row + col) % 2 == 0) ? dark : light);
-        }
-    }
+    raylib::draw_texture_rec(self.board_bg_tex.texture, { 0.0f, 0.0f, (float)types::BOARD_SIZE, -(float)types::BOARD_SIZE }, { shake_x, shake_y }, raylib::WHITE);
 
     if (world.mode == GameMode.WALLS) {
         raylib::draw_rectangle_lines_ex({ shake_x, shake_y, (float)types::BOARD_SIZE, (float)types::BOARD_SIZE }, 4.0f, { 220, 75, 55, 220 });

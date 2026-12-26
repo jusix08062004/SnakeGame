@@ -19,9 +19,9 @@ struct SnakeGame {
 }
 
 fn void SnakeGame.init(&self) {
+    raylib::set_config_flags(raylib::FLAG_VSYNC_HINT | raylib::FLAG_WINDOW_RESIZABLE);
     raylib::init_window(types::GAME_WIDTH, types::GAME_HEIGHT, "C3 Snake Game");
     raylib::set_target_fps(60);
-    raylib::set_window_state(raylib::FLAG_WINDOW_RESIZABLE);
     raylib::set_exit_key(raylib::KEY_NULL);
 
     Image icon = raylib::load_image_from_memory(".png", &ICON_PNG_DATA[0], ICON_PNG_DATA.len);

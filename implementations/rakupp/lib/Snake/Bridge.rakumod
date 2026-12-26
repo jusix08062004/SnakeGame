@@ -25,6 +25,10 @@ sub rl-app-dir(--> Str)
 
 sub rl-begin-canvas(int32, int32, int32)
     is native(&bridge-lib) is symbol('rl_begin_canvas') is export {*}
+sub rl-draw-menu-bg()
+    is native(&bridge-lib) is symbol('rl_draw_menu_bg') is export {*}
+sub rl-draw-board-bg(num64, num64)
+    is native(&bridge-lib) is symbol('rl_draw_board_bg') is export {*}
 sub rl-present-canvas(int32, int32)
     is native(&bridge-lib) is symbol('rl_present_canvas') is export {*}
 sub rl-draw-rect(int32, int32, int32, int32, int32, int32, int32, int32)

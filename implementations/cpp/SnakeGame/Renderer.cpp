@@ -19,6 +19,28 @@ Renderer::Renderer() {
     canvas_ = LoadRenderTexture(GAME_WIDTH, GAME_HEIGHT);
     SetTextureFilter(canvas_.texture, TEXTURE_FILTER_BILINEAR);
 
+    // Pre-bake static menu gradient and 20x20 checkerboard once to avoid hundreds of draw calls per frame.
+    menuBgTex_ = LoadRenderTexture(GAME_WIDTH, GAME_HEIGHT);
+    BeginTextureMode(menuBgTex_);
+    for (int y = 0; y < GAME_HEIGHT; y += 4) {
+        unsigned char g = static_cast<unsigned char>(18 + y * 34 / GAME_HEIGHT);
+        DrawRectangle(0, y, GAME_WIDTH, 4, { 10, g, 18, 255 });
+    }
+    EndTextureMode();
+
+    boardBgTex_ = LoadRenderTexture(BOARD_SIZE, BOARD_SIZE);
+    BeginTextureMode(boardBgTex_);
+    ClearBackground({ 38, 114, 56, 255 });
+    const Color light = { 46, 132, 66, 255 };
+    for (int row = 0; row < CELL_COUNT; ++row) {
+        for (int col = 0; col < CELL_COUNT; ++col) {
+            if ((row + col) % 2 != 0) {
+                DrawRectangle(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE, light);
+            }
+        }
+    }
+    EndTextureMode();
+
     const float stride = static_cast<float>(spriteSheet_.width) / 3.0f;
     const float pad = stride * (8.0f / 144.0f);
     const float tile = stride - 2.0f * pad;
@@ -34,6 +56,8 @@ Renderer::Renderer() {
 }
 
 Renderer::~Renderer() {
+    UnloadRenderTexture(menuBgTex_);
+    UnloadRenderTexture(boardBgTex_);
     UnloadRenderTexture(canvas_);
     UnloadTexture(spriteSheet_);
 }
@@ -72,10 +96,7 @@ void Renderer::Draw(const SnakeWorld& world, GameState state, GameMode menuMode,
 }
 
 void Renderer::DrawMenu(GameMode menuMode, int highScore, bool muted, float time) {
-    for (int y = 0; y < GAME_HEIGHT; y += 4) {
-        unsigned char g = static_cast<unsigned char>(18 + y * 34 / GAME_HEIGHT);
-        DrawRectangle(0, y, GAME_WIDTH, 4, { 10, g, 18, 255 });
-    }
+    DrawTextureRec(menuBgTex_.texture, { 0.0f, 0.0f, static_cast<float>(GAME_WIDTH), -static_cast<float>(GAME_HEIGHT) }, { 0.0f, 0.0f }, WHITE);
 
     // Subtle decorative emblem
     float bob = std::sin(time * 2.5f) * 4.0f;
@@ -124,18 +145,7 @@ void Renderer::DrawBoardAndWorld(const SnakeWorld& world, GameState state, int h
         shakeY = std::cos(world.ElapsedTime() * 63.0f) * mag;
     }
 
-    Color dark = { 38, 114, 56, 255 };
-    Color light = { 46, 132, 66, 255 };
-    for (int row = 0; row < CELL_COUNT; ++row) {
-        for (int col = 0; col < CELL_COUNT; ++col) {
-            DrawRectangle(
-                static_cast<int>(col * CELL_SIZE + shakeX),
-                static_cast<int>(row * CELL_SIZE + shakeY),
-                CELL_SIZE,
-                CELL_SIZE,
-                ((row + col) % 2 == 0) ? dark : light);
-        }
-    }
+    DrawTextureRec(boardBgTex_.texture, { 0.0f, 0.0f, static_cast<float>(BOARD_SIZE), -static_cast<float>(BOARD_SIZE) }, { shakeX, shakeY }, WHITE);
 
     if (world.Mode() == GameMode::WALLS) {
         DrawRectangleLinesEx({ shakeX, shakeY, static_cast<float>(BOARD_SIZE), static_cast<float>(BOARD_SIZE) }, 4.0f, { 220, 75, 55, 220 });

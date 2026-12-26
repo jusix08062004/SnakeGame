@@ -40,9 +40,9 @@ type
 
 constructor TSnakeGame.Create;
 begin
+  SetConfigFlags(FLAG_VSYNC_HINT or FLAG_WINDOW_RESIZABLE);
   InitWindow(GAME_WIDTH, GAME_HEIGHT, 'PascalABC.NET Snake Game');
   SetTargetFPS(60);
-  SetWindowState(FLAG_WINDOW_RESIZABLE);
   SetExitKey(KEY_NULL);
 
   var iconBytes := LoadEmbeddedResource('snake.png');

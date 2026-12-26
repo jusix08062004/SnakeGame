@@ -3,6 +3,8 @@ import "types";
 import "world";
 
 ext p rl_begin_canvas(int, int, int);
+ext p rl_draw_menu_bg();
+ext p rl_draw_board_bg(double, double);
 ext p rl_present_canvas(int, int);
 ext p rl_draw_rect(int, int, int, int, int, int, int, int);
 ext p rl_draw_rect_lines(double, double, double, double, double, int, int, int, int);
@@ -53,10 +55,7 @@ public p Renderer.draw(SnakeWorld* world, GameState state, GameMode menuMode, in
 }
 
 p Renderer.drawMenu(GameMode menuMode, int highScore, bool muted, double time) {
-    for int y = 0; y < GAME_HEIGHT; y += 4 {
-        int g = 18 + y * 34 / GAME_HEIGHT;
-        rl_draw_rect(0, y, GAME_WIDTH, 4, 10, g, 18, 255);
-    }
+    rl_draw_menu_bg();
 
     double bob = sin(time * 2.5) * 4.0;
     rl_draw_sprite(TILE_HEAD, cast<double>(BOARD_SIZE) * 0.5 - 36.0, 95.0 + bob, 72.0, 72.0, 0.0, 0.0, 0.0, 255, 255, 255, 255);
@@ -102,21 +101,7 @@ p Renderer.drawBoardAndWorld(SnakeWorld* world, GameState state, int highScore, 
         shakeY = cos(world.elapsedTime * 63.0) * mag;
     }
 
-    for int row = 0; row < CELL_COUNT; row++ {
-        for int col = 0; col < CELL_COUNT; col++ {
-            bool isEven = (row + col) % 2 == 0;
-            int r = isEven ? 38 : 46;
-            int g = isEven ? 114 : 132;
-            int b = isEven ? 56 : 66;
-            rl_draw_rect(
-                col * CELL_SIZE + cast<int>(shakeX),
-                row * CELL_SIZE + cast<int>(shakeY),
-                CELL_SIZE,
-                CELL_SIZE,
-                r, g, b, 255
-            );
-        }
-    }
+    rl_draw_board_bg(shakeX, shakeY);
 
     if world.mode == GameMode::WALLS {
         rl_draw_rect_lines(shakeX, shakeY, cast<double>(BOARD_SIZE), cast<double>(BOARD_SIZE), 4.0, 220, 75, 55, 220);

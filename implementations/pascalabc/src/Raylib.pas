@@ -8,6 +8,7 @@ const
   RAYLIB_DLL = 'raylib.dll';
 
   FLAG_WINDOW_RESIZABLE = 4;
+  FLAG_VSYNC_HINT       = 64;
   TEXTURE_FILTER_BILINEAR = 1;
 
   KEY_NULL   = 0;
@@ -100,6 +101,7 @@ procedure InitWindow(width, height: integer; title: string);
 procedure CloseWindow;
 function WindowShouldClose: byte;
 procedure SetTargetFPS(fps: integer);
+procedure SetConfigFlags(flags: longword);
 procedure SetWindowState(flags: longword);
 procedure SetExitKey(key: integer);
 procedure SetWindowIcon(image: TImage);
@@ -128,6 +130,7 @@ procedure DrawRectangle(posX, posY, width, height: integer; color: TColor);
 procedure DrawRectangleLinesEx(rec: TRectangle; lineThick: single; color: TColor);
 procedure DrawLine(startPosX, startPosY, endPosX, endPosY: integer; color: TColor);
 procedure DrawCircle(centerX, centerY: integer; radius: single; color: TColor);
+procedure DrawTextureRec(texture: TTexture2D; source: TRectangle; position: TVector2; tint: TColor);
 procedure DrawTexturePro(texture: TTexture2D; source, dest: TRectangle; origin: TVector2; rotation: single; tint: TColor);
 procedure DrawText(text: string; posX, posY, fontSize: integer; color: TColor);
 function MeasureText(text: string; fontSize: integer): integer;
@@ -158,6 +161,7 @@ procedure InitWindow(width, height: integer; title: string); external RAYLIB_DLL
 procedure CloseWindow; external RAYLIB_DLL;
 function WindowShouldClose: byte; external RAYLIB_DLL;
 procedure SetTargetFPS(fps: integer); external RAYLIB_DLL;
+procedure SetConfigFlags(flags: longword); external RAYLIB_DLL;
 procedure SetWindowState(flags: longword); external RAYLIB_DLL;
 procedure SetExitKey(key: integer); external RAYLIB_DLL;
 procedure SetWindowIcon(image: TImage); external RAYLIB_DLL;
@@ -186,6 +190,7 @@ procedure DrawRectangle(posX, posY, width, height: integer; color: TColor); exte
 procedure DrawRectangleLinesEx(rec: TRectangle; lineThick: single; color: TColor); external RAYLIB_DLL;
 procedure DrawLine(startPosX, startPosY, endPosX, endPosY: integer; color: TColor); external RAYLIB_DLL;
 procedure DrawCircle(centerX, centerY: integer; radius: single; color: TColor); external RAYLIB_DLL;
+procedure DrawTextureRec(texture: TTexture2D; source: TRectangle; position: TVector2; tint: TColor); external RAYLIB_DLL;
 procedure DrawTexturePro(texture: TTexture2D; source, dest: TRectangle; origin: TVector2; rotation: single; tint: TColor); external RAYLIB_DLL;
 procedure DrawText(text: string; posX, posY, fontSize: integer; color: TColor); external RAYLIB_DLL;
 function MeasureText(text: string; fontSize: integer): integer; external RAYLIB_DLL;

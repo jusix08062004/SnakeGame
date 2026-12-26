@@ -4,7 +4,10 @@
 
 namespace snake {
 
-AudioManager::AudioManager() {
+void AudioManager::EnsureInitialized() {
+    if (initialized_) return;
+    initialized_ = true;
+
     InitAudioDevice();
 
     DWORD sz = 0;
@@ -30,10 +33,11 @@ AudioManager::AudioManager() {
         bgMusic_.looping = true;
     }
 
-    SetMasterVolume(1.0f);
+    SetMasterVolume(muted_ ? 0.0f : 1.0f);
 }
 
 AudioManager::~AudioManager() {
+    if (!initialized_) return;
     UnloadSound(eatSound_);
     UnloadSound(gameOverSound_);
     UnloadMusicStream(bgMusic_);
@@ -41,32 +45,44 @@ AudioManager::~AudioManager() {
 }
 
 void AudioManager::Update() {
-    UpdateMusicStream(bgMusic_);
+    if (initialized_ && musicPlaying_) {
+        UpdateMusicStream(bgMusic_);
+    }
 }
 
 void AudioManager::StartMusic() {
+    EnsureInitialized();
     hasPlayedGameOver_ = false;
     StopMusicStream(bgMusic_);
     PlayMusicStream(bgMusic_);
+    musicPlaying_ = true;
 }
 
 void AudioManager::PauseMusic() {
+    if (!initialized_) return;
     PauseMusicStream(bgMusic_);
+    musicPlaying_ = false;
 }
 
 void AudioManager::ResumeMusic() {
+    if (!initialized_) return;
     ResumeMusicStream(bgMusic_);
+    musicPlaying_ = true;
 }
 
 void AudioManager::StopMusic() {
+    if (!initialized_) return;
     StopMusicStream(bgMusic_);
+    musicPlaying_ = false;
 }
 
 void AudioManager::PlayEat() {
+    if (!initialized_) return;
     PlaySound(eatSound_);
 }
 
 void AudioManager::PlayGameOver() {
+    if (!initialized_) return;
     if (!hasPlayedGameOver_) {
         PlaySound(gameOverSound_);
         hasPlayedGameOver_ = true;
@@ -75,7 +91,9 @@ void AudioManager::PlayGameOver() {
 
 void AudioManager::ToggleMute() {
     muted_ = !muted_;
-    SetMasterVolume(muted_ ? 0.0f : 1.0f);
+    if (initialized_) {
+        SetMasterVolume(muted_ ? 0.0f : 1.0f);
+    }
 }
 
 } // namespace snake

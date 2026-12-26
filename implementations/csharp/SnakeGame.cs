@@ -20,9 +20,9 @@ internal sealed class SnakeGame : IDisposable
 
     public SnakeGame()
     {
+        SetConfigFlags(ConfigFlags.VSyncHint | ConfigFlags.ResizableWindow);
         InitWindow(GameConstants.GameWidth, GameConstants.GameHeight, "C# Snake Game");
         SetTargetFPS(60);
-        SetWindowState(ConfigFlags.ResizableWindow);
         SetExitKey(KeyboardKey.Null);
 
         byte[] iconBytes = ResourceLoader.GetResourceBytes("snake.png");

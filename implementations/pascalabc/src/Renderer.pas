@@ -8,6 +8,8 @@ type
   TRenderer = class(IDisposable)
   private
     fCanvas: TRenderTexture2D;
+    fMenuBgTex: TRenderTexture2D;
+    fBoardBgTex: TRenderTexture2D;
     fSpriteSheet: TTexture2D;
     fHeadSource, fHeadDeadSource, fBodyStraightSource, fBodyTailSource, fFruitSource: TRectangle;
     fBodyCornerTL, fBodyCornerTR, fBodyCornerBL, fBodyCornerBR: TRectangle;
@@ -34,6 +36,27 @@ begin
 
   fCanvas := LoadRenderTexture(GAME_WIDTH, GAME_HEIGHT);
   SetTextureFilter(fCanvas.texture, TEXTURE_FILTER_BILINEAR);
+
+  fMenuBgTex := LoadRenderTexture(GAME_WIDTH, GAME_HEIGHT);
+  BeginTextureMode(fMenuBgTex);
+  var y := 0;
+  while y < GAME_HEIGHT do
+  begin
+    var g := byte(18 + y * 34 div GAME_HEIGHT);
+    DrawRectangle(0, y, GAME_WIDTH, 4, MakeColor(10, g, 18));
+    y += 4;
+  end;
+  EndTextureMode;
+
+  fBoardBgTex := LoadRenderTexture(BOARD_SIZE, BOARD_SIZE);
+  BeginTextureMode(fBoardBgTex);
+  ClearBackground(MakeColor(38, 114, 56));
+  var light := MakeColor(46, 132, 66);
+  for var row := 0 to CELL_COUNT - 1 do
+    for var col := 0 to CELL_COUNT - 1 do
+      if (row + col) mod 2 <> 0 then
+        DrawRectangle(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE, light);
+  EndTextureMode;
 
   var stride := fSpriteSheet.width / 3.0;
   var pad := stride * (8.0 / 144.0);
@@ -87,13 +110,7 @@ end;
 
 procedure TRenderer.DrawMenu(menuMode: TGameMode; highScore: integer; muted: boolean; time: single);
 begin
-  var y := 0;
-  while y < GAME_HEIGHT do
-  begin
-    var g := byte(18 + y * 34 div GAME_HEIGHT);
-    DrawRectangle(0, y, GAME_WIDTH, 4, MakeColor(10, g, 18));
-    y += 4;
-  end;
+  DrawTextureRec(fMenuBgTex.texture, MakeRect(0.0, 0.0, GAME_WIDTH, -GAME_HEIGHT), MakeVec2(0.0, 0.0), ColorWhite);
 
   var bob := single(Math.Sin(time * 2.5)) * 4.0;
   var decoDst := MakeRect(BOARD_SIZE * 0.5 - 36.0, 95.0 + bob, 72.0, 72.0);
@@ -135,16 +152,7 @@ begin
     shakeY := single(Math.Cos(world.ElapsedTime * 63.0)) * mag;
   end;
 
-  var dark := MakeColor(38, 114, 56);
-  var light := MakeColor(46, 132, 66);
-  for var row := 0 to CELL_COUNT - 1 do
-    for var col := 0 to CELL_COUNT - 1 do
-      DrawRectangle(
-        Trunc(col * CELL_SIZE + shakeX),
-        Trunc(row * CELL_SIZE + shakeY),
-        CELL_SIZE,
-        CELL_SIZE,
-        ((row + col) mod 2 = 0) ? dark : light);
+  DrawTextureRec(fBoardBgTex.texture, MakeRect(0.0, 0.0, BOARD_SIZE, -BOARD_SIZE), MakeVec2(shakeX, shakeY), ColorWhite);
 
   if world.Mode = gmWalls then
     DrawRectangleLinesEx(MakeRect(shakeX, shakeY, BOARD_SIZE, BOARD_SIZE), 4.0, MakeColor(220, 75, 55, 220));
@@ -311,6 +319,8 @@ procedure TRenderer.Dispose;
 begin
   if fDisposed then exit;
   fDisposed := true;
+  UnloadRenderTexture(fMenuBgTex);
+  UnloadRenderTexture(fBoardBgTex);
   UnloadRenderTexture(fCanvas);
   UnloadTexture(fSpriteSheet);
 end;

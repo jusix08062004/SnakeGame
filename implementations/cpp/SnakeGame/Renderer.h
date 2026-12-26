@@ -22,6 +22,8 @@ private:
     void DrawOverlay(GameState state, int score, int highScore);
 
     RenderTexture2D canvas_{};
+    RenderTexture2D menuBgTex_{};
+    RenderTexture2D boardBgTex_{};
     Texture2D spriteSheet_{};
 
     Rectangle headSource_{};

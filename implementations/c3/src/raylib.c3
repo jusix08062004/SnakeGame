@@ -71,6 +71,7 @@ struct Music {
 }
 
 const uint FLAG_WINDOW_RESIZABLE = 0x00000004;
+const uint FLAG_VSYNC_HINT = 0x00000040;
 const int TEXTURE_FILTER_BILINEAR = 1;
 
 const int KEY_NULL = 0;
@@ -107,6 +108,7 @@ extern fn void init_window(int width, int height, ZString title) @cname("InitWin
 extern fn void close_window() @cname("CloseWindow");
 extern fn bool window_should_close() @cname("WindowShouldClose");
 extern fn void set_target_fps(int fps) @cname("SetTargetFPS");
+extern fn void set_config_flags(uint flags) @cname("SetConfigFlags");
 extern fn void set_window_state(uint flags) @cname("SetWindowState");
 extern fn void set_exit_key(int key) @cname("SetExitKey");
 extern fn void set_window_icon(Image image) @cname("SetWindowIcon");
@@ -136,6 +138,7 @@ extern fn void draw_rectangle(int pos_x, int pos_y, int width, int height, Color
 extern fn void draw_rectangle_lines_ex(Rectangle rec, float line_thick, Color color) @cname("DrawRectangleLinesEx");
 extern fn void draw_line(int start_x, int start_y, int end_x, int end_y, Color color) @cname("DrawLine");
 extern fn void draw_circle(int center_x, int center_y, float radius, Color color) @cname("DrawCircle");
+extern fn void draw_texture_rec(Texture2D texture, Rectangle source, Vector2 position, Color tint) @cname("DrawTextureRec");
 extern fn void draw_texture_pro(Texture2D texture, Rectangle source, Rectangle dest, Vector2 origin, float rotation, Color tint) @cname("DrawTexturePro");
 extern fn void draw_text(ZString text, int pos_x, int pos_y, int font_size, Color color) @cname("DrawText");
 extern fn int measure_text(ZString text, int font_size) @cname("MeasureText");

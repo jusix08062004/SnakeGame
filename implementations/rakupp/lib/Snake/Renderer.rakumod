@@ -20,12 +20,7 @@ class Renderer is export {
     }
 
     method !draw-menu(Int $menu-mode, Int $high-score, Bool $muted, Num $time) {
-        my Int $y = 0;
-        while $y < GAME_HEIGHT {
-            my Int $g = 18 + ($y * 34 div GAME_HEIGHT);
-            rl-draw-rect(0, $y, GAME_WIDTH, 4, 10, $g, 18, 255);
-            $y += 4;
-        }
+        rl-draw-menu-bg();
 
         my Num $bob = sin($time * 2.5e0) * 4e0;
         rl-draw-sprite(TILE_HEAD, BOARD_SIZE * 0.5e0 - 36e0, 95e0 + $bob, 72e0, 72e0, 0e0, 0e0, 0e0, 255, 255, 255, 255);
@@ -71,20 +66,7 @@ class Renderer is export {
 
         my Int $sx = Int($shake-x);
         my Int $sy = Int($shake-y);
-        for ^CELL_COUNT -> $row {
-            for ^CELL_COUNT -> $col {
-                my Bool $even = ($row + $col) %% 2;
-                rl-draw-rect(
-                    $col * CELL_SIZE + $sx,
-                    $row * CELL_SIZE + $sy,
-                    CELL_SIZE, CELL_SIZE,
-                    $even ?? 38 !! 46,
-                    $even ?? 114 !! 132,
-                    $even ?? 56 !! 66,
-                    255
-                );
-            }
-        }
+        rl-draw-board-bg($shake-x, $shake-y);
 
         if $world.mode == MODE_WALLS {
             rl-draw-rect-lines($shake-x, $shake-y, Num(BOARD_SIZE), Num(BOARD_SIZE), 4e0, 220, 75, 55, 220);

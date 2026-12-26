@@ -3,15 +3,16 @@
 
 namespace snake {
 
-/// Manages embedded audio resources, music playback, and mute state via RAII.
+/// Manages embedded audio resources with lazy initialization so startup is instantaneous.
 class AudioManager {
 public:
-    AudioManager();
+    AudioManager() = default;
     ~AudioManager();
 
     AudioManager(const AudioManager&) = delete;
     AudioManager& operator=(const AudioManager&) = delete;
 
+    void EnsureInitialized();
     void Update();
     void StartMusic();
     void PauseMusic();
@@ -28,6 +29,8 @@ private:
     Sound eatSound_{};
     Sound gameOverSound_{};
     Music bgMusic_{};
+    bool initialized_ = false;
+    bool musicPlaying_ = false;
     bool hasPlayedGameOver_ = false;
     bool muted_ = false;
 };

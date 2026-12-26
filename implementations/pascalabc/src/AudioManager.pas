@@ -10,9 +10,13 @@ type
     fEatSound: TSound;
     fGameOverSound: TSound;
     fBgMusic: TMusic;
+    fInitialized: boolean;
+    fMusicPlaying: boolean;
     fHasPlayedGameOver: boolean;
     fMuted: boolean;
     fDisposed: boolean;
+
+    procedure EnsureInitialized;
   public
     constructor Create;
     procedure Update;
@@ -32,6 +36,18 @@ implementation
 
 constructor TAudioManager.Create;
 begin
+  fInitialized := false;
+  fMusicPlaying := false;
+  fHasPlayedGameOver := false;
+  fMuted := false;
+  fDisposed := false;
+end;
+
+procedure TAudioManager.EnsureInitialized;
+begin
+  if fInitialized or fDisposed then exit;
+  fInitialized := true;
+
   InitAudioDevice;
 
   var eatBytes := LoadEmbeddedResource('eat.wav');
@@ -48,63 +64,68 @@ begin
   fBgMusic := LoadMusicStreamFromMemory('.mp3', bgBytes, bgBytes.Length);
   fBgMusic.looping := 1;
 
-  fHasPlayedGameOver := false;
-  fMuted := false;
-  fDisposed := false;
-  SetMasterVolume(1.0);
+  SetMasterVolume(fMuted ? 0.0 : 1.0);
 end;
 
 procedure TAudioManager.Update;
 begin
-  UpdateMusicStream(fBgMusic);
+  if fInitialized and fMusicPlaying then
+    UpdateMusicStream(fBgMusic);
 end;
 
 procedure TAudioManager.StartMusic;
 begin
+  EnsureInitialized;
   fHasPlayedGameOver := false;
   StopMusicStream(fBgMusic);
   PlayMusicStream(fBgMusic);
+  fMusicPlaying := true;
 end;
 
 procedure TAudioManager.PauseMusic;
 begin
+  if not fInitialized then exit;
   PauseMusicStream(fBgMusic);
+  fMusicPlaying := false;
 end;
 
 procedure TAudioManager.ResumeMusic;
 begin
+  if not fInitialized then exit;
   ResumeMusicStream(fBgMusic);
+  fMusicPlaying := true;
 end;
 
 procedure TAudioManager.StopMusic;
 begin
+  if not fInitialized then exit;
   StopMusicStream(fBgMusic);
+  fMusicPlaying := false;
 end;
 
 procedure TAudioManager.PlayEat;
 begin
-  PlaySound(fEatSound);
+  if fInitialized then PlaySound(fEatSound);
 end;
 
 procedure TAudioManager.PlayGameOver;
 begin
-  if not fHasPlayedGameOver then
-  begin
-    PlaySound(fGameOverSound);
-    fHasPlayedGameOver := true;
-  end;
+  if (not fInitialized) or fHasPlayedGameOver then exit;
+  PlaySound(fGameOverSound);
+  fHasPlayedGameOver := true;
 end;
 
 procedure TAudioManager.ToggleMute;
 begin
   fMuted := not fMuted;
-  SetMasterVolume(fMuted ? 0.0 : 1.0);
+  if fInitialized then SetMasterVolume(fMuted ? 0.0 : 1.0);
 end;
 
 procedure TAudioManager.Dispose;
 begin
   if fDisposed then exit;
   fDisposed := true;
+  if not fInitialized then exit;
   UnloadSound(fEatSound);
   UnloadSound(fGameOverSound);
   UnloadMusicStream(fBgMusic);
