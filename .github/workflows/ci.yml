@@ -40,8 +40,10 @@ jobs:
         run: |
           Invoke-WebRequest -Uri "https://github.com/spicelang/spice/releases/latest/download/spice_windows_amd64.zip" -OutFile "$env:TEMP\spice.zip"
           Expand-Archive -Path "$env:TEMP\spice.zip" -DestinationPath "$env:TEMP\spice" -Force
-          $spiceBin = (Get-ChildItem "$env:TEMP\spice" -Filter "spice.exe" -Recurse | Select-Object -First 1).DirectoryName
-          echo "$spiceBin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $spiceDir = (Get-ChildItem "$env:TEMP\spice" -Filter "spice.exe" -Recurse | Select-Object -First 1).DirectoryName
+          $stdDir = (Get-ChildItem "$env:TEMP\spice" -Filter "std" -Directory -Recurse | Select-Object -First 1).FullName
+          echo "$spiceDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          if ($stdDir) { echo "SPICE_STD_DIR=$stdDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append }
 
       - name: Install Raku++
         shell: pwsh
