@@ -4,9 +4,9 @@ build/
 **/build/
 **/bin/
 **/obj/
-**/x64/
-**/Debug/
-**/Release/
+implementations/cpp/**/x64/
+implementations/cpp/**/Debug/
+implementations/cpp/**/Release/
 **/.vs/
 *.exe
 *.dll
