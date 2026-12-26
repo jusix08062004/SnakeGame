@@ -1,6 +1,6 @@
 module snake::world;
 import snake::types;
-import raylib;
+import raylib55::rl;
 import std::math;
 
 const usz MAX_PARTICLES = 128;
@@ -59,7 +59,7 @@ fn void SnakeWorld.reset(&self, GameMode mode) {
 
     self.bonus_active = false;
     self.bonus_timer = 0.0f;
-    self.bonus_spawn_timer = (float)raylib::get_random_value(types::BONUS_MIN_DELAY_SEC, types::BONUS_MAX_DELAY_SEC);
+    self.bonus_spawn_timer = (float)rl::get_random_value(types::BONUS_MIN_DELAY_SEC, types::BONUS_MAX_DELAY_SEC);
 
     self.particle_count = 0;
     self.popup_count = 0;
@@ -120,7 +120,7 @@ fn bool SnakeWorld.spawn_on_free_cell(&self, FoodPoint* out_point, bool exclude_
     }
 
     if (free_count == 0) return false;
-    int idx = raylib::get_random_value(0, free_count - 1);
+    int idx = rl::get_random_value(0, free_count - 1);
     *out_point = free_cells[idx];
     return true;
 }
@@ -131,10 +131,10 @@ fn void SnakeWorld.spawn_burst(&self, int cell_x, int cell_y, char r, char g, ch
 
     for (int i = 0; i < count; i++) {
         if (self.particle_count >= (int)MAX_PARTICLES) break;
-        float ang = ((float)raylib::get_random_value(0, 6283)) / 1000.0f;
-        float spd = (float)raylib::get_random_value(45, 145);
-        float life = ((float)raylib::get_random_value(28, 52)) / 100.0f;
-        float rad = ((float)raylib::get_random_value(22, 45)) / 10.0f;
+        float ang = ((float)rl::get_random_value(0, 6283)) / 1000.0f;
+        float spd = (float)rl::get_random_value(45, 145);
+        float life = ((float)rl::get_random_value(28, 52)) / 100.0f;
+        float rad = ((float)rl::get_random_value(22, 45)) / 10.0f;
         self.particles[self.particle_count] = {
             .x = cx,
             .y = cy,
@@ -205,14 +205,14 @@ fn void SnakeWorld.update(&self, float dt, StepEvents* events) {
                     self.bonus_active = true;
                     self.bonus_timer = types::BONUS_LIFETIME_SEC;
                 } else {
-                    self.bonus_spawn_timer = (float)raylib::get_random_value(types::BONUS_MIN_DELAY_SEC, types::BONUS_MAX_DELAY_SEC);
+                    self.bonus_spawn_timer = (float)rl::get_random_value(types::BONUS_MIN_DELAY_SEC, types::BONUS_MAX_DELAY_SEC);
                 }
             }
         } else {
             self.bonus_timer -= dt;
             if (self.bonus_timer <= 0.0f) {
                 self.bonus_active = false;
-                self.bonus_spawn_timer = (float)raylib::get_random_value(types::BONUS_MIN_DELAY_SEC, types::BONUS_MAX_DELAY_SEC);
+                self.bonus_spawn_timer = (float)rl::get_random_value(types::BONUS_MIN_DELAY_SEC, types::BONUS_MAX_DELAY_SEC);
             }
         }
     }
@@ -302,7 +302,7 @@ fn void SnakeWorld.update(&self, float dt, StepEvents* events) {
         self.score += types::BONUS_FRUIT_POINTS;
         events.ate_bonus = true;
         self.bonus_active = false;
-        self.bonus_spawn_timer = (float)raylib::get_random_value(types::BONUS_MIN_DELAY_SEC, types::BONUS_MAX_DELAY_SEC);
+        self.bonus_spawn_timer = (float)rl::get_random_value(types::BONUS_MIN_DELAY_SEC, types::BONUS_MAX_DELAY_SEC);
         self.spawn_burst(self.bonus_fruit.x, self.bonus_fruit.y, 255, 210, 60, 22);
         self.spawn_popup(self.bonus_fruit.x, self.bonus_fruit.y, types::BONUS_FRUIT_POINTS, true);
     }

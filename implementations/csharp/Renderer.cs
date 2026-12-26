@@ -139,7 +139,7 @@ internal sealed class Renderer : IDisposable
         string hsText = $"HIGH SCORE: {highScore:D4}";
         DrawText(hsText, (GameConstants.BoardSize - MeasureText(hsText, 22)) / 2, 375, 22, Color.Gold);
 
-        const string authorText = "v1.0  |  by JusiX (@jusix08062004)";
+        const string authorText = "v1.2.0  |  by JusiX (@jusix08062004)";
         DrawText(authorText, (GameConstants.BoardSize - MeasureText(authorText, 17)) / 2, 430, 17,
             new Color((byte)135, (byte)195, (byte)150, (byte)255));
 

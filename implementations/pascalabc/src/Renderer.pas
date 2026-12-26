@@ -130,7 +130,7 @@ begin
   var hsText := $'HIGH SCORE: {highScore:D4}';
   DrawText(hsText, (BOARD_SIZE - MeasureText(hsText, 22)) div 2, 375, 22, ColorGold);
 
-  var authorText := 'v1.0  |  by JusiX (@jusix08062004)';
+  var authorText := 'v1.2.0  |  by JusiX (@jusix08062004)';
   DrawText(authorText, (BOARD_SIZE - MeasureText(authorText, 17)) div 2, 430, 17, MakeColor(135, 195, 150));
 
   var controls := 'WASD/Arrows: Move  |  P/ESC: Pause  |  V: Mute';

@@ -1,4 +1,4 @@
-const rl = @import("raylib.zig");
+const rl = @import("../lib/raylib-zig/raylib.zig");
 const t = @import("types.zig");
 
 const MAX_PARTICLES: usize = 128;
@@ -62,7 +62,7 @@ pub const SnakeWorld = struct {
 
         self.bonus_active = false;
         self.bonus_timer = 0.0;
-        self.bonus_spawn_timer = @floatFromInt(rl.GetRandomValue(t.BONUS_MIN_DELAY_SEC, t.BONUS_MAX_DELAY_SEC));
+        self.bonus_spawn_timer = @floatFromInt(rl.getRandomValue(t.BONUS_MIN_DELAY_SEC, t.BONUS_MAX_DELAY_SEC));
 
         self.particle_count = 0;
         self.popup_count = 0;
@@ -123,7 +123,7 @@ pub const SnakeWorld = struct {
         }
 
         if (free_count == 0) return false;
-        const idx: usize = @intCast(rl.GetRandomValue(0, @intCast(free_count - 1)));
+        const idx: usize = @intCast(rl.getRandomValue(0, @intCast(free_count - 1)));
         out_point.* = free_cells[idx];
         return true;
     }
@@ -135,10 +135,10 @@ pub const SnakeWorld = struct {
         var i: usize = 0;
         while (i < count) : (i += 1) {
             if (self.particle_count >= MAX_PARTICLES) break;
-            const ang = @as(f32, @floatFromInt(rl.GetRandomValue(0, 6283))) / 1000.0;
-            const spd: f32 = @floatFromInt(rl.GetRandomValue(45, 145));
-            const life = @as(f32, @floatFromInt(rl.GetRandomValue(28, 52))) / 100.0;
-            const rad = @as(f32, @floatFromInt(rl.GetRandomValue(22, 45))) / 10.0;
+            const ang = @as(f32, @floatFromInt(rl.getRandomValue(0, 6283))) / 1000.0;
+            const spd: f32 = @floatFromInt(rl.getRandomValue(45, 145));
+            const life = @as(f32, @floatFromInt(rl.getRandomValue(28, 52))) / 100.0;
+            const rad = @as(f32, @floatFromInt(rl.getRandomValue(22, 45))) / 10.0;
             self.particles[self.particle_count] = .{
                 .x = cx,
                 .y = cy,
@@ -213,14 +213,14 @@ pub const SnakeWorld = struct {
                         self.bonus_active = true;
                         self.bonus_timer = t.BONUS_LIFETIME_SEC;
                     } else {
-                        self.bonus_spawn_timer = @floatFromInt(rl.GetRandomValue(t.BONUS_MIN_DELAY_SEC, t.BONUS_MAX_DELAY_SEC));
+                        self.bonus_spawn_timer = @floatFromInt(rl.getRandomValue(t.BONUS_MIN_DELAY_SEC, t.BONUS_MAX_DELAY_SEC));
                     }
                 }
             } else {
                 self.bonus_timer -= dt;
                 if (self.bonus_timer <= 0.0) {
                     self.bonus_active = false;
-                    self.bonus_spawn_timer = @floatFromInt(rl.GetRandomValue(t.BONUS_MIN_DELAY_SEC, t.BONUS_MAX_DELAY_SEC));
+                    self.bonus_spawn_timer = @floatFromInt(rl.getRandomValue(t.BONUS_MIN_DELAY_SEC, t.BONUS_MAX_DELAY_SEC));
                 }
             }
         }
@@ -307,7 +307,7 @@ pub const SnakeWorld = struct {
             self.score += t.BONUS_FRUIT_POINTS;
             events.ate_bonus = true;
             self.bonus_active = false;
-            self.bonus_spawn_timer = @floatFromInt(rl.GetRandomValue(t.BONUS_MIN_DELAY_SEC, t.BONUS_MAX_DELAY_SEC));
+            self.bonus_spawn_timer = @floatFromInt(rl.getRandomValue(t.BONUS_MIN_DELAY_SEC, t.BONUS_MAX_DELAY_SEC));
             self.spawnBurst(self.bonus_fruit.x, self.bonus_fruit.y, 255, 210, 60, 22);
             self.spawnPopup(self.bonus_fruit.x, self.bonus_fruit.y, t.BONUS_FRUIT_POINTS, true);
         }

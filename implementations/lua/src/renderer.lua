@@ -84,7 +84,7 @@ function Renderer:drawMenu(menuMode, highScore, muted, time)
     drawCenteredText(modeText, 320, 20, modeColor)
 
     drawCenteredText(string.format("HIGH SCORE: %04d", highScore), 375, 22, RL.GOLD)
-    drawCenteredText("v1.0  |  by JusiX (@jusix08062004)", 430, 17, { 135, 195, 150, 255 })
+    drawCenteredText("v1.2.0  |  by JusiX (@jusix08062004)", 430, 17, { 135, 195, 150, 255 })
     drawCenteredText("WASD/Arrows: Move  |  P/ESC: Pause  |  V: Mute", 540, 16, RL.LIGHTGRAY)
 
     local audStr = muted and "MUTED" or "ON"

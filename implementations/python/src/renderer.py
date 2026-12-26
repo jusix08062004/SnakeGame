@@ -107,7 +107,7 @@ class Renderer:
 
         _draw_centered(f"HIGH SCORE: {high_score:04d}", 375, 22, pr.GOLD)
         _draw_centered(
-            "v1.0  |  by JusiX (@jusix08062004)",
+            "v1.2.0  |  by JusiX (@jusix08062004)",
             430,
             17,
             pr.Color(135, 195, 150, 255),

@@ -132,7 +132,7 @@ impl RenderAssets {
         Self::draw_centered(d, mode_text, 320, 20, mode_col);
 
         Self::draw_centered(d, &format!("HIGH SCORE: {:04}", high_score), 375, 22, Color::GOLD);
-        Self::draw_centered(d, "v1.0  |  by JusiX (@jusix08062004)", 430, 17, Color::new(135, 195, 150, 255));
+        Self::draw_centered(d, "v1.2.0  |  by JusiX (@jusix08062004)", 430, 17, Color::new(135, 195, 150, 255));
         Self::draw_centered(d, "WASD/Arrows: Move  |  P/ESC: Pause  |  V: Mute", 540, 16, Color::LIGHTGRAY);
 
         let aud_str = if muted { "MUTED" } else { "ON" };

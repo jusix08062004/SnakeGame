@@ -6,8 +6,8 @@ fn main() {
             .set("FileDescription", "SnakeGame - Rust Edition (raylib)")
             .set("CompanyName", "JusiX (@jusix08062004)")
             .set("LegalCopyright", "Copyright (c) 2026 JusiX (@jusix08062004)")
-            .set("FileVersion", "1.0.0.0")
-            .set("ProductVersion", "1.0.0.0");
+            .set("FileVersion", "1.2.0.0")
+            .set("ProductVersion", "1.2.0.0");
         res.compile().expect("Failed to compile Windows resources");
     }
 }

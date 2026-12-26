@@ -33,15 +33,15 @@
 |---|---|---|---|---|
 | **C++20** | [`implementations/cpp`](implementations/cpp) | Статическая `raylib.lib` (MSVC v145) | Win32 `RCDATA` (`Resource.rc`) | `SnakeGame.exe` |
 | **C# (.NET 10)** | [`implementations/csharp`](implementations/csharp) | `Raylib-cs 8.0.0` (NuGet) | `.NET EmbeddedResource` | `SnakeGame C#.exe` |
-| **C3** | [`implementations/c3`](implementations/c3) | Прямой C ABI (`extern fn` + `raylib.lib`) | `$embed(...)` + `app.res` | `snake_c3.exe` |
+| **C3** | [`implementations/c3`](implementations/c3) | [`raylib55.c3l`](https://github.com/c3lang/vendor/tree/main/libraries/raylib55.c3l) (BINDINGS.md) | `$embed(...)` + `app.res` | `SnakeGame-C3.exe` |
 | **Spice** | [`implementations/spice`](implementations/spice) | C-мост `raylib_bridge.c` + `raylibdll.lib` | C byte-массивы (`assets_data.c`) + `app.o` | `SnakeGame-Spice.exe` |
 | **PascalABC.NET** | [`implementations/pascalabc`](implementations/pascalabc) | Прямой P/Invoke к `raylib.dll` (x64) | `{$resource ...}` + `{$mainresource}` | `SnakeGame.exe` |
 | **Raku++** | [`implementations/rakupp`](implementations/rakupp) | `NativeCall` + `raylib_raku_bridge.dll` | Вшито в bridge DLL (`assets_data.c`) | `SnakeGame.raku` + `run.bat` |
-| **Zig** | [`implementations/zig`](implementations/zig) | Прямой C ABI (`extern fn` + `raylibdll.lib`) | `@embedFile(...)` (`assets.zig`) + `app.obj` | `SnakeGame-Zig.exe` |
-| **Lua** | [`implementations/lua`](implementations/lua) | [`ReiLua`](https://github.com/nullstare/ReiLua) (BINDINGS.md) | Автозагрузка `resources/*` (`RL.LoadTexture`) | `SnakeGame-Lua.exe` |
+| **Zig** | [`implementations/zig`](implementations/zig) | [`raylib-zig`](https://github.com/raylib-zig/raylib-zig) (BINDINGS.md) | `@embedFile(...)` (`assets.zig`) + `app.obj` | `SnakeGame-Zig.exe` |
+| **Lua** | [`implementations/lua`](implementations/lua) | [`ReiLua`](https://github.com/nullstare/ReiLua) (BINDINGS.md) | Ресурсы `resources/*` + PE-ресурсы (`app.res`) | `SnakeGame-Lua.exe` |
 | **Go** | [`implementations/go`](implementations/go) | [`raylib-go`](https://github.com/gen2brain/raylib-go) (BINDINGS.md) | `//go:embed` + `app_windows_amd64.syso` | `SnakeGame-Go.exe` |
 | **Rust** | [`implementations/rust`](implementations/rust) | [`raylib-rs`](https://github.com/raylib-rs/raylib-rs) (BINDINGS.md) | `include_bytes!` + `winresource` | `SnakeGame-Rust.exe` |
-| **Python** | [`implementations/python`](implementations/python) | [`raylib-python-cffi`](https://github.com/electronstudio/raylib-python-cffi) (BINDINGS.md) | Ресурсы `resources/*` (`pyray`) | `main.py` / `run.bat` |
+| **Python** | [`implementations/python`](implementations/python) | [`raylib-python-cffi`](https://github.com/electronstudio/raylib-python-cffi) (BINDINGS.md) | Ресурсы `resources/*` + лаунчер с иконкой | `SnakeGame-Python.exe` |
 
 ---
 

@@ -1,6 +1,6 @@
 [package]
 name = "snakegame-rust"
-version = "1.0.0"
+version = "1.2.0"
 edition = "2021"
 authors = ["JusiX (@jusix08062004)"]
 description = "Classic 2D Snake game in Rust using raylib-rs"

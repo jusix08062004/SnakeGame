@@ -1,4 +1,4 @@
-const rl = @import("raylib.zig");
+const rl = @import("../lib/raylib-zig/raylib.zig");
 const t = @import("types.zig");
 const w = @import("world.zig");
 const storage = @import("storage.zig");
@@ -17,14 +17,15 @@ const SnakeGame = struct {
     world: w.SnakeWorld,
 
     pub fn init() SnakeGame {
-        rl.SetConfigFlags(rl.FLAG_VSYNC_HINT | rl.FLAG_WINDOW_RESIZABLE);
-        rl.InitWindow(t.GAME_WIDTH, t.GAME_HEIGHT, "Zig Snake Game");
-        rl.SetTargetFPS(60);
-        rl.SetExitKey(rl.KEY_NULL);
+        rl.setConfigFlags(.{ .vsync_hint = true, .window_resizable = true });
+        rl.initWindow(t.GAME_WIDTH, t.GAME_HEIGHT, "Zig Snake Game");
+        rl.setTargetFPS(60);
+        rl.setExitKey(.null);
 
-        const icon = rl.LoadImageFromMemory(".png", ICON_PNG_DATA.ptr, @intCast(ICON_PNG_DATA.len));
-        rl.SetWindowIcon(icon);
-        rl.UnloadImage(icon);
+        if (rl.loadImageFromMemory(".png", ICON_PNG_DATA)) |icon| {
+            rl.setWindowIcon(icon);
+            rl.unloadImage(icon);
+        } else |_| {}
 
         var game = SnakeGame{
             .state = .menu,
@@ -35,14 +36,14 @@ const SnakeGame = struct {
             .renderer = rend.Renderer.init(),
             .world = w.SnakeWorld.init(),
         };
-        game.world.reset(game.selected_mode);
+        game.world.reset(.wrap);
         return game;
     }
 
     pub fn deinit(self: *SnakeGame) void {
         self.renderer.deinit();
         self.audio.deinit();
-        rl.CloseWindow();
+        rl.closeWindow();
     }
 
     fn startNewRun(self: *SnakeGame) void {
@@ -53,44 +54,44 @@ const SnakeGame = struct {
     }
 
     pub fn handleEvents(self: *SnakeGame) void {
-        if (rl.IsKeyPressed(rl.KEY_F11)) rl.ToggleBorderlessWindowed();
-        if (rl.IsKeyPressed(rl.KEY_V)) self.audio.toggleMute();
+        if (rl.isKeyPressed(.f11)) rl.toggleBorderlessWindowed();
+        if (rl.isKeyPressed(.v)) self.audio.toggleMute();
 
         if (self.state == .menu) {
-            if (rl.IsKeyPressed(rl.KEY_TAB)) {
+            if (rl.isKeyPressed(.tab)) {
                 self.selected_mode = if (self.selected_mode == .wrap) .walls else .wrap;
                 self.high_score = storage.loadHighScore(self.selected_mode);
             }
-            if (rl.IsKeyPressed(rl.KEY_ENTER) or rl.IsKeyPressed(rl.KEY_SPACE)) {
+            if (rl.isKeyPressed(.enter) or rl.isKeyPressed(.space)) {
                 self.startNewRun();
             }
-            if (rl.IsKeyPressed(rl.KEY_ESCAPE)) {
+            if (rl.isKeyPressed(.escape)) {
                 self.exit_requested = true;
             }
         } else if (self.state == .playing) {
-            if (rl.IsKeyPressed(rl.KEY_ESCAPE) or rl.IsKeyPressed(rl.KEY_P)) {
+            if (rl.isKeyPressed(.escape) or rl.isKeyPressed(.p)) {
                 self.state = .paused;
                 self.audio.pauseMusic();
                 return;
             }
-            if (rl.IsKeyPressed(rl.KEY_A) or rl.IsKeyPressed(rl.KEY_LEFT))  self.world.queueDirection(.left);
-            if (rl.IsKeyPressed(rl.KEY_D) or rl.IsKeyPressed(rl.KEY_RIGHT)) self.world.queueDirection(.right);
-            if (rl.IsKeyPressed(rl.KEY_W) or rl.IsKeyPressed(rl.KEY_UP))    self.world.queueDirection(.up);
-            if (rl.IsKeyPressed(rl.KEY_S) or rl.IsKeyPressed(rl.KEY_DOWN))  self.world.queueDirection(.down);
+            if (rl.isKeyPressed(.a) or rl.isKeyPressed(.left))  self.world.queueDirection(.left);
+            if (rl.isKeyPressed(.d) or rl.isKeyPressed(.right)) self.world.queueDirection(.right);
+            if (rl.isKeyPressed(.w) or rl.isKeyPressed(.up))    self.world.queueDirection(.up);
+            if (rl.isKeyPressed(.s) or rl.isKeyPressed(.down))  self.world.queueDirection(.down);
         } else if (self.state == .paused) {
-            if (rl.IsKeyPressed(rl.KEY_ESCAPE) or rl.IsKeyPressed(rl.KEY_P) or
-                rl.IsKeyPressed(rl.KEY_ENTER) or rl.IsKeyPressed(rl.KEY_SPACE))
+            if (rl.isKeyPressed(.escape) or rl.isKeyPressed(.p) or
+                rl.isKeyPressed(.enter) or rl.isKeyPressed(.space))
             {
                 self.state = .playing;
                 self.audio.resumeMusic();
-            } else if (rl.IsKeyPressed(rl.KEY_M)) {
+            } else if (rl.isKeyPressed(.m)) {
                 self.audio.stopMusic();
                 self.state = .menu;
             }
         } else if (self.state == .gameover_screen or self.state == .victory_screen) {
-            if (rl.IsKeyPressed(rl.KEY_ENTER)) {
+            if (rl.isKeyPressed(.enter)) {
                 self.startNewRun();
-            } else if (rl.IsKeyPressed(rl.KEY_M) or rl.IsKeyPressed(rl.KEY_ESCAPE)) {
+            } else if (rl.isKeyPressed(.m) or rl.isKeyPressed(.escape)) {
                 self.audio.stopMusic();
                 self.state = .menu;
             }
@@ -146,7 +147,7 @@ const SnakeGame = struct {
     }
 
     pub fn shouldClose(self: *const SnakeGame) bool {
-        return self.exit_requested or rl.WindowShouldClose();
+        return self.exit_requested or rl.windowShouldClose();
     }
 };
 
@@ -156,7 +157,7 @@ pub fn main() void {
 
     while (!game.shouldClose()) {
         game.handleEvents();
-        game.update(rl.GetFrameTime());
+        game.update(rl.getFrameTime());
         game.draw();
     }
 }

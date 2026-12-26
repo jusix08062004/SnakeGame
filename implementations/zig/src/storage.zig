@@ -1,4 +1,4 @@
-const rl = @import("raylib.zig");
+const rl = @import("../lib/raylib-zig/raylib.zig");
 const t = @import("types.zig");
 const std = @import("std");
 
@@ -8,7 +8,7 @@ extern fn fread(ptr: [*]u8, size: usize, count: usize, stream: *anyopaque) callc
 extern fn fwrite(ptr: [*]const u8, size: usize, count: usize, stream: *anyopaque) callconv(.c) usize;
 
 fn buildScorePath(mode: t.GameMode, buf: []u8) [*:0]const u8 {
-    const app_dir = std.mem.span(rl.GetApplicationDirectory());
+    const app_dir = rl.getApplicationDirectory();
     const fname = if (mode == .wrap) "highscore.txt" else "highscore_walls.txt";
     if (buf.len == 0) return "highscore.txt";
     const s = std.fmt.bufPrint(buf[0 .. buf.len - 1], "{s}{s}", .{ app_dir, fname }) catch return "highscore.txt";

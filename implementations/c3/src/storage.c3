@@ -1,10 +1,10 @@
 module snake::storage;
 import snake::types;
-import raylib;
+import raylib55::rl;
 import std::io::file;
 
 fn String get_score_path(GameMode mode) @local {
-    ZString app_dir = raylib::get_application_directory();
+    ZString app_dir = rl::get_application_directory();
     String dir_str = app_dir.str_view();
     String file_name = (mode == GameMode.WRAP) ? "highscore.txt" : "highscore_walls.txt";
     return string::tformat("%s%s", dir_str, file_name);

@@ -80,7 +80,7 @@ p Renderer.drawMenu(GameMode menuMode, int highScore, bool muted, double time) {
     string hsText = hsStr.getRaw();
     rl_draw_text(hsText, (BOARD_SIZE - rl_measure_text(hsText, 22)) / 2, 375, 22, 255, 203, 0, 255);
 
-    string authorText = "v1.0  |  by JusiX (@jusix08062004)";
+    string authorText = "v1.2.0  |  by JusiX (@jusix08062004)";
     rl_draw_text(authorText, (BOARD_SIZE - rl_measure_text(authorText, 17)) / 2, 430, 17, 135, 195, 150, 255);
 
     string controls = "WASD/Arrows: Move  |  P/ESC: Pause  |  V: Mute";

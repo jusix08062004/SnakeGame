@@ -283,7 +283,7 @@ if ($targetsToRun -contains 'rakupp') {
             if ($windres -and (Test-Path (Join-Path $rakuDir 'bridge\app.rc'))) {
                 & $windres.Source -I (Join-Path $rakuDir 'bridge') -i (Join-Path $rakuDir 'bridge\app.rc') -O res -o (Join-Path $rakuDir 'bridge\app.res')
             }
-            cmd /c "call `"$vcvars`" >nul && cd /d `"$rakuDir`" && cl /nologo /O2 /MD /LD bridge\raylib_bridge.c bridge\assets_data.c bridge\app.res /Fe:raylib_raku_bridge.dll /Fo:bridge\ /link libs\raylib.lib winmm.lib kernel32.lib user32.lib gdi32.lib shell32.lib"
+            cmd /c "call `"$vcvars`" >nul && cd /d `"$rakuDir`" && cl /nologo /O2 /MD /LD bridge\raylib_bridge.c bridge\assets_data.c bridge\app.res /Fe:raylib_raku_bridge.dll /Fo:bridge\ /link libs\raylib.lib winmm.lib kernel32.lib user32.lib gdi32.lib shell32.lib && cl /nologo /O2 /D_UNICODE /DUNICODE `"$Root\shared\tools\raku_launcher.c`" bridge\app.res /Fe:SnakeGame-RakuPP.exe /Fo:bridge\ /link user32.lib /SUBSYSTEM:WINDOWS"
             if ($LASTEXITCODE -ne 0) { throw "cl.exe exited with $LASTEXITCODE" }
             if ($rakupp) {
                 Push-Location $rakuDir
@@ -293,10 +293,12 @@ if ($targetsToRun -contains 'rakupp') {
                 } finally { Pop-Location }
             }
             $dll = Join-Path $rakuDir 'raylib_raku_bridge.dll'
+            $rakuExe = Join-Path $rakuDir 'SnakeGame-RakuPP.exe'
             if ($Package) {
                 $pkgDir = Join-Path $DistDir 'SnakeGame-RakuPP'
                 if (Test-Path $pkgDir) { Remove-Item $pkgDir -Recurse -Force }
                 New-Item -ItemType Directory -Force -Path (Join-Path $pkgDir 'lib\Snake') | Out-Null
+                Copy-Item $rakuExe $pkgDir -Force
                 Copy-Item (Join-Path $rakuDir 'SnakeGame.raku') $pkgDir -Force
                 Copy-Item (Join-Path $rakuDir 'run.bat') $pkgDir -Force
                 Copy-Item $dll $pkgDir -Force
@@ -375,6 +377,18 @@ if ($targetsToRun -contains 'lua') {
             $msg = 'SnakeGame-Lua.exe (ReiLua) not found (set REILUA_EXE or run ReiLua install)'
             Add-Result 'Lua' ($(if ($Strict -or $Target -eq 'lua') { 'FAIL' } else { 'SKIP' })) $msg
         } else {
+            $resPath = Join-Path $luaDir 'resources\app.res'
+            $windres = Get-Command windres -ErrorAction SilentlyContinue
+            if ($windres -and (Test-Path (Join-Path $luaDir 'resources\app.rc'))) {
+                & $windres.Source -I (Join-Path $luaDir 'resources') -i (Join-Path $luaDir 'resources\app.rc') -O res -o $resPath
+                if ($LASTEXITCODE -ne 0) { throw "windres exited with $LASTEXITCODE" }
+            } elseif ((Get-Command rc -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $luaDir 'resources\app.rc'))) {
+                & rc /nologo /i (Join-Path $luaDir 'resources') /fo $resPath (Join-Path $luaDir 'resources\app.rc')
+                if ($LASTEXITCODE -ne 0) { throw "rc.exe exited with $LASTEXITCODE" }
+            }
+            if (Test-Path $resPath) {
+                & (Join-Path $Root 'shared\tools\Stamp-ExeResources.ps1') -ExePath $luaExe -ResPath $resPath
+            }
             $luac = Get-Command luac -ErrorAction SilentlyContinue
             if ($luac) {
                 Get-ChildItem (Join-Path $luaDir 'main.lua'), (Join-Path $luaDir 'src\*.lua') | ForEach-Object {
@@ -486,16 +500,35 @@ if ($targetsToRun -contains 'python') {
             if ($LASTEXITCODE -ne 0) { throw "py_compile exited with $LASTEXITCODE" }
             & $py -c "import pyray" 2>$null
             if ($LASTEXITCODE -ne 0) { throw "raylib package not installed in Python" }
+            $pyExe = Join-Path $pyDir 'SnakeGame-Python.exe'
+            $resFile = Join-Path $pyDir 'resources\app.res'
+            $objFile = Join-Path $pyDir 'resources\app.obj'
+            $gcc = Get-Command gcc -ErrorAction SilentlyContinue
+            $windres = Get-Command windres -ErrorAction SilentlyContinue
+            $vcvars = Find-VcVars64
+            if ($vcvars -and (Get-Command rc -ErrorAction SilentlyContinue)) {
+                & rc /nologo /i (Join-Path $pyDir 'resources') /fo $resFile (Join-Path $pyDir 'resources\app.rc')
+                if ($LASTEXITCODE -ne 0) { throw "rc.exe exited with $LASTEXITCODE" }
+                cmd /c "call `"$vcvars`" >nul && cl /nologo /O2 /D_UNICODE /DUNICODE `"$Root\shared\tools\py_launcher.c`" `"$resFile`" /Fe:`"$pyExe`" /link user32.lib /SUBSYSTEM:WINDOWS"
+                if ($LASTEXITCODE -ne 0) { throw "cl.exe py_launcher exited with $LASTEXITCODE" }
+                Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $Root 'py_launcher.obj')
+            } elseif ($gcc -and $windres) {
+                & $windres.Source -I (Join-Path $pyDir 'resources') -i (Join-Path $pyDir 'resources\app.rc') -O coff -o $objFile
+                if ($LASTEXITCODE -ne 0) { throw "windres exited with $LASTEXITCODE" }
+                & $gcc.Source -O2 -municode -mwindows (Join-Path $Root 'shared\tools\py_launcher.c') $objFile -o $pyExe
+                if ($LASTEXITCODE -ne 0) { throw "gcc py_launcher exited with $LASTEXITCODE" }
+            }
             if ($Package) {
                 $pkgDir = Join-Path $DistDir 'SnakeGame-Python'
                 if (Test-Path $pkgDir) { Remove-Item $pkgDir -Recurse -Force }
                 New-Item -ItemType Directory -Force -Path (Join-Path $pkgDir 'src'), (Join-Path $pkgDir 'resources') | Out-Null
+                if (Test-Path $pyExe) { Copy-Item $pyExe $pkgDir -Force }
                 Copy-Item (Join-Path $pyDir 'main.py'), (Join-Path $pyDir 'SnakeGame-Python.pyw'), (Join-Path $pyDir 'run.bat'), (Join-Path $pyDir 'requirements.txt') $pkgDir -Force
                 Copy-Item (Join-Path $pyDir 'src\*.py') (Join-Path $pkgDir 'src\') -Force
                 Copy-Item (Join-Path $pyDir 'resources\*') (Join-Path $pkgDir 'resources\') -Force
                 Compress-Archive -Path "$pkgDir\*" -DestinationPath (Join-Path $DistDir 'SnakeGame-Python-win-x64.zip') -Force
             }
-            Add-Result 'Python' 'PASS' (Join-Path $pyDir 'main.py')
+            Add-Result 'Python' 'PASS' ($(if (Test-Path $pyExe) { $pyExe } else { Join-Path $pyDir 'main.py' }))
         } catch {
             Add-Result 'Python' 'FAIL' $_.Exception.Message
         }

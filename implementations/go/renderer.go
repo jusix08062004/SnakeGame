@@ -114,7 +114,7 @@ func (r *Renderer) drawMenu(menuMode GameMode, highScore int32, muted bool, time
 	drawCenteredText(modeText, 320, 20, modeColor)
 
 	drawCenteredText(fmt.Sprintf("HIGH SCORE: %04d", highScore), 375, 22, rl.Gold)
-	drawCenteredText("v1.0  |  by JusiX (@jusix08062004)", 430, 17, rl.Color{R: 135, G: 195, B: 150, A: 255})
+	drawCenteredText("v1.2.0  |  by JusiX (@jusix08062004)", 430, 17, rl.Color{R: 135, G: 195, B: 150, A: 255})
 	drawCenteredText("WASD/Arrows: Move  |  P/ESC: Pause  |  V: Mute", 540, 16, rl.LightGray)
 
 	audStr := "ON"

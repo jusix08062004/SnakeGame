@@ -44,7 +44,7 @@ class Renderer is export {
         my Str $hs-text = sprintf('HIGH SCORE: %04d', $high-score);
         rl-draw-text($hs-text, (BOARD_SIZE - rl-measure-text($hs-text, 22)) div 2, 375, 22, 255, 203, 0, 255);
 
-        my Str $author-text = 'v1.0  |  by JusiX (@jusix08062004)';
+        my Str $author-text = 'v1.2.0  |  by JusiX (@jusix08062004)';
         rl-draw-text($author-text, (BOARD_SIZE - rl-measure-text($author-text, 17)) div 2, 430, 17, 135, 195, 150, 255);
 
         my Str $controls = 'WASD/Arrows: Move  |  P/ESC: Pause  |  V: Mute';

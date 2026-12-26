@@ -123,7 +123,7 @@ void Renderer::DrawMenu(GameMode menuMode, int highScore, bool muted, float time
     int hsW = MeasureText(hsText, 22);
     DrawText(hsText, (BOARD_SIZE - hsW) / 2, 375, 22, GOLD);
 
-    const char* authorText = "v1.0  |  by JusiX (@jusix08062004)";
+    const char* authorText = "v1.2.0  |  by JusiX (@jusix08062004)";
     int authW = MeasureText(authorText, 17);
     DrawText(authorText, (BOARD_SIZE - authW) / 2, 430, 17, { 135, 195, 150, 255 });
 

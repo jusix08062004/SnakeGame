@@ -13,9 +13,9 @@
 - **Управление ресурсами**: детерминированный `IDisposable` вместо финализаторов GC; ассеты читаются из `<EmbeddedResource>` через `Assembly.GetManifestResourceStream`.
 - **Метаданные**: прописаны в `SnakeGame C#.csproj` (`Authors`, `Company`, `ApplicationIcon`, `Version`).
 
-## 3. C3 (`implementations/c3`)
+## 3. C3 (`implementations/c3` / `SnakeGame-C3`)
 - **Компилятор**: `c3c 0.8.4+` (`windows-x64`, LLVM).
-- **FFI**: прямой `extern fn` к статической `raylib.lib` (без прослойки), окно без консоли через `@winmain`.
+- **Биндинг**: официальный [`raylib55.c3l`](https://github.com/c3lang/vendor/tree/main/libraries/raylib55.c3l) (`BINDINGS.md`, модуль `raylib55::rl`) из `c3lang/vendor`, окно без консоли через `@winmain`.
 - **Ресурсы**: встраиваются на этапе компиляции через `$embed("../resources/...")`; иконка и `VERSIONINFO` линкуются через `resources/app.res`.
 
 ## 4. Spice (`implementations/spice`)
@@ -35,12 +35,12 @@
 
 ## 7. Zig (`implementations/zig` / `SnakeGame-Zig`)
 - **Компилятор**: `zig 0.17.1+` (`x86_64-windows-gnu`, `-OReleaseFast`, `--subsystem windows`).
-- **FFI**: прямой C ABI (`extern fn` и `extern struct` в `src/raylib.zig`) к `raylibdll.lib` + `raylib.dll` без обёрточного C-моста.
+- **Биндинг**: официальный [`raylib-zig`](https://github.com/raylib-zig/raylib-zig) (`BINDINGS.md`) в `lib/raylib-zig/` к `raylibdll.lib` + `raylib.dll`.
 - **Ресурсы**: встраиваются на этапе компиляции через `@embedFile("resources/...")` в `assets.zig`; иконка и `VERSIONINFO` линкуются из `resources/app.obj`.
 
 ## 8. Lua (`implementations/lua` / `SnakeGame-Lua`)
 - **Биндинг**: [`ReiLua`](https://github.com/nullstare/ReiLua) (официальный `BINDINGS.md`, raylib 6.2 + Lua в едином `.exe`).
-- **Структура**: `main.lua` (`RL.config`, `RL.init`, `RL.update`, `RL.draw`, `RL.exit`) и модули `src/{types,world,storage,audio,renderer}.lua`.
+- **Ресурсы и иконка**: `resources/app.res` вшивается в `SnakeGame-Lua.exe` через Win32 `BeginUpdateResourceW`/`UpdateResourceW` (`Stamp-ExeResources.ps1`).
 - **Запуск**: `SnakeGame-Lua.exe` или `run.bat`.
 
 ## 9. Go (`implementations/go` / `SnakeGame-Go`)

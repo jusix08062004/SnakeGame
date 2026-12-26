@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <StartupObject></StartupObject>
     <ApplicationIcon>Resources\snake.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <AssemblyTitle>SnakeGame (C# / Raylib-cs)</AssemblyTitle>
     <Product>SnakeGame</Product>
     <Authors>JusiX (@jusix08062004)</Authors>
