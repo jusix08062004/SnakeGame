@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnakeGame — 7 Languages on raylib 5.5.0 | JusiX</title>
+  <title>SnakeGame — 11 Languages on raylib | JusiX</title>
   <link rel="icon" type="image/png" href="assets/snake.png" />
   <style>
     :root {
@@ -87,7 +87,7 @@
     <header>
       <img class="hero-icon" src="assets/snake.png" alt="SnakeGame Icon" />
       <h1>SnakeGame Multi-Language</h1>
-      <p class="subtitle">Одна 2D-аркада на <strong>raylib 5.5.0</strong> — семь языков программирования, единая архитектура и бесшовный HD-арт</p>
+      <p class="subtitle">Одна 2D-аркада на <strong>raylib</strong> (<code>BINDINGS.md</code>) — 11 языков программирования, единая архитектура и бесшовный HD-арт</p>
       <a class="author-pill" href="https://github.com/jusix08062004">Автор: JusiX (@jusix08062004)</a>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/jusix08062004/SnakeGame/releases/latest">Скачать релиз v1.0.0</a>
@@ -97,7 +97,7 @@
     </header>
 
     <section>
-      <h2>Семь реализаций</h2>
+      <h2>Одиннадцать реализаций</h2>
       <div class="grid">
         <div class="card">
           <h3>C++20</h3>
@@ -133,6 +133,26 @@
           <h3>Zig</h3>
           <p>Нативный релиз на Zig 0.17.1 (<code>-OReleaseFast</code>) с прямым C ABI к raylib и вшитыми через <code>@embedFile</code> ассетами.</p>
           <span class="tag">implementations/zig</span>
+        </div>
+        <div class="card">
+          <h3>Lua (ReiLua)</h3>
+          <p>Модульная реализация на Lua на базе официального рантайма <code>ReiLua</code> с коллбэками <code>RL.config / init / update / draw</code>.</p>
+          <span class="tag">implementations/lua</span>
+        </div>
+        <div class="card">
+          <h3>Go (raylib-go)</h3>
+          <p>Единый статический <code>.exe</code> через <code>github.com/gen2brain/raylib-go</code>, <code>//go:embed</code> ассеты и иконку <code>.syso</code>.</p>
+          <span class="tag">implementations/go</span>
+        </div>
+        <div class="card">
+          <h3>Rust (raylib-rs)</h3>
+          <p>Нативная сборка на крейте <code>raylib 5.5</code> с <code>include_bytes!</code>, <code>winresource</code> и ленивой аудио-инициализацией.</p>
+          <span class="tag">implementations/rust</span>
+        </div>
+        <div class="card">
+          <h3>Python (pyray)</h3>
+          <p>Официальный биндинг <code>raylib-python-cffi</code> (<code>pyray</code>), предзапечённые поверхности и запуск без консоли через <code>.pyw</code>.</p>
+          <span class="tag">implementations/python</span>
         </div>
       </div>
     </section>

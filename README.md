@@ -1,4 +1,4 @@
-# 🐍 SnakeGame — 7 Languages, 1 Architecture (raylib 5.5.0)
+# 🐍 SnakeGame — 11 Languages, 1 Architecture (raylib 5.5 / 6.x)
 
 [![CI](https://github.com/jusix08062004/SnakeGame/actions/workflows/ci.yml/badge.svg)](https://github.com/jusix08062004/SnakeGame/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/jusix08062004/SnakeGame?color=22b14c)](https://github.com/jusix08062004/SnakeGame/releases/latest)
@@ -7,7 +7,9 @@
 
 > **Автор проекта:** **JusiX** ([@jusix08062004](https://github.com/jusix08062004))
 
-Классическая 2D-аркада «Змейка» на базе **raylib 5.5.0**, реализованная по единой модульной архитектуре на **семи языках программирования**: **C++20**, **C# (.NET 10)**, **C3**, **Spice**, **PascalABC.NET**, **Raku++** и **Zig**.
+Классическая 2D-аркада «Змейка» на базе **raylib** (официальные биндинги из [raylib BINDINGS.md](https://github.com/raysan5/raylib/blob/master/BINDINGS.md)), реализованная по единой модульной архитектуре на **11 языках программирования**: **C++20**, **C# (.NET 10)**, **C3**, **Spice**, **PascalABC.NET**, **Raku++**, **Zig**, **Lua (ReiLua)**, **Go (raylib-go)**, **Rust (raylib-rs)** и **Python (raylib-python-cffi)**.
+
+Каждая реализация также представлена в собственной автономной папке проекта (`SnakeGame-CPlusPlus`, `SnakeGame-CSharp`, `SnakeGame-C3`, `SnakeGame-Spice`, `SnakeGame-PascalABC`, `SnakeGame-RakuPP`, `SnakeGame-Zig`, `SnakeGame-Lua`, `SnakeGame-Go`, `SnakeGame-Rust`, `SnakeGame-Python`).
 
 ---
 
@@ -36,6 +38,10 @@
 | **PascalABC.NET** | [`implementations/pascalabc`](implementations/pascalabc) | Прямой P/Invoke к `raylib.dll` (x64) | `{$resource ...}` + `{$mainresource}` | `SnakeGame.exe` |
 | **Raku++** | [`implementations/rakupp`](implementations/rakupp) | `NativeCall` + `raylib_raku_bridge.dll` | Вшито в bridge DLL (`assets_data.c`) | `SnakeGame.raku` + `run.bat` |
 | **Zig** | [`implementations/zig`](implementations/zig) | Прямой C ABI (`extern fn` + `raylibdll.lib`) | `@embedFile(...)` (`assets.zig`) + `app.obj` | `SnakeGame-Zig.exe` |
+| **Lua** | [`implementations/lua`](implementations/lua) | [`ReiLua`](https://github.com/nullstare/ReiLua) (BINDINGS.md) | Автозагрузка `resources/*` (`RL.LoadTexture`) | `SnakeGame-Lua.exe` |
+| **Go** | [`implementations/go`](implementations/go) | [`raylib-go`](https://github.com/gen2brain/raylib-go) (BINDINGS.md) | `//go:embed` + `app_windows_amd64.syso` | `SnakeGame-Go.exe` |
+| **Rust** | [`implementations/rust`](implementations/rust) | [`raylib-rs`](https://github.com/raylib-rs/raylib-rs) (BINDINGS.md) | `include_bytes!` + `winresource` | `SnakeGame-Rust.exe` |
+| **Python** | [`implementations/python`](implementations/python) | [`raylib-python-cffi`](https://github.com/electronstudio/raylib-python-cffi) (BINDINGS.md) | Ресурсы `resources/*` (`pyray`) | `main.py` / `run.bat` |
 
 ---
 
@@ -62,7 +68,7 @@
 # Собрать все доступные языки (Release x64)
 .\build.ps1
 
-# Собрать конкретный язык (cpp, csharp, c3, spice, pascalabc, rakupp, zig)
+# Собрать конкретный язык (cpp, csharp, c3, spice, pascalabc, rakupp, zig, lua, go, rust, python)
 .\build.ps1 -Target c3
 
 # Собрать все цели и упаковать релизные архивы в dist/

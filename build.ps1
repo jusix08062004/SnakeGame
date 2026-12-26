@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    Unified build and packaging script for SnakeGame across all 7 language implementations.
+    Unified build and packaging script for SnakeGame across all 11 language implementations.
 .PARAMETER Target
-    Target to build: all, cpp, csharp, c3, spice, pascalabc, rakupp, zig.
+    Target to build: all, cpp, csharp, c3, spice, pascalabc, rakupp, zig, lua, go, rust, python.
 .PARAMETER Configuration
     Build configuration for C++ and C#: Release (default) or Debug.
 .PARAMETER Package
@@ -12,7 +12,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('all', 'cpp', 'csharp', 'c3', 'spice', 'pascalabc', 'rakupp', 'zig')]
+    [ValidateSet('all', 'cpp', 'csharp', 'c3', 'spice', 'pascalabc', 'rakupp', 'zig', 'lua', 'go', 'rust', 'python')]
     [string]$Target = 'all',
 
     [ValidateSet('Release', 'Debug')]
@@ -96,7 +96,7 @@ function Stage-Raylib {
     }
 }
 
-$targetsToRun = if ($Target -eq 'all') { @('cpp', 'csharp', 'c3', 'spice', 'pascalabc', 'rakupp', 'zig') } else { @($Target) }
+$targetsToRun = if ($Target -eq 'all') { @('cpp', 'csharp', 'c3', 'spice', 'pascalabc', 'rakupp', 'zig', 'lua', 'go', 'rust', 'python') } else { @($Target) }
 
 if ($Package) {
     if ($Target -eq 'all' -and (Test-Path $DistDir)) { Remove-Item $DistDir -Recurse -Force }
@@ -352,6 +352,152 @@ if ($targetsToRun -contains 'zig') {
             Add-Result 'Zig' 'PASS' $exe
         } catch {
             Add-Result 'Zig' 'FAIL' $_.Exception.Message
+        }
+    }
+}
+
+# 8. Lua (ReiLua)
+if ($targetsToRun -contains 'lua') {
+    $luaDir = Join-Path $Root 'implementations\lua'
+    try {
+        Stage-SharedResources -ImplDir $luaDir -ResSubdir 'resources'
+        $luaExe = Join-Path $luaDir 'SnakeGame-Lua.exe'
+        if (-not (Test-Path $luaExe)) {
+            $candidates = @($env:REILUA_EXE, 'c:\Projects\SnakeGame-Lua\SnakeGame-Lua.exe')
+            foreach ($cand in $candidates) {
+                if ($cand -and (Test-Path $cand)) {
+                    Copy-Item $cand $luaExe -Force
+                    break
+                }
+            }
+        }
+        if (-not (Test-Path $luaExe)) {
+            $msg = 'SnakeGame-Lua.exe (ReiLua) not found (set REILUA_EXE or run ReiLua install)'
+            Add-Result 'Lua' ($(if ($Strict -or $Target -eq 'lua') { 'FAIL' } else { 'SKIP' })) $msg
+        } else {
+            $luac = Get-Command luac -ErrorAction SilentlyContinue
+            if ($luac) {
+                Get-ChildItem (Join-Path $luaDir 'main.lua'), (Join-Path $luaDir 'src\*.lua') | ForEach-Object {
+                    & $luac.Source -p $_.FullName
+                    if ($LASTEXITCODE -ne 0) { throw "luac check failed on $($_.Name)" }
+                }
+            }
+            if ($Package) {
+                $pkgDir = Join-Path $DistDir 'SnakeGame-Lua'
+                if (Test-Path $pkgDir) { Remove-Item $pkgDir -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path (Join-Path $pkgDir 'src'), (Join-Path $pkgDir 'resources') | Out-Null
+                Copy-Item $luaExe $pkgDir -Force
+                Copy-Item (Join-Path $luaDir 'main.lua'), (Join-Path $luaDir 'run.bat') $pkgDir -Force
+                Copy-Item (Join-Path $luaDir 'src\*.lua') (Join-Path $pkgDir 'src\') -Force
+                Copy-Item (Join-Path $luaDir 'resources\*') (Join-Path $pkgDir 'resources\') -Force
+                Compress-Archive -Path "$pkgDir\*" -DestinationPath (Join-Path $DistDir 'SnakeGame-Lua-win-x64.zip') -Force
+            }
+            Add-Result 'Lua' 'PASS' $luaExe
+        }
+    } catch {
+        Add-Result 'Lua' 'FAIL' $_.Exception.Message
+    }
+}
+
+# 9. Go (raylib-go)
+if ($targetsToRun -contains 'go') {
+    $goDir = Join-Path $Root 'implementations\go'
+    $go = Resolve-ExePath 'go' @('C:\Program Files\Go\bin\go.exe')
+    if (-not $go) {
+        Add-Result 'Go' ($(if ($Strict -or $Target -eq 'go') { 'FAIL' } else { 'SKIP' })) 'go not found'
+    } else {
+        try {
+            Stage-SharedResources -ImplDir $goDir -ResSubdir 'resources'
+            $syso = Join-Path $goDir 'app_windows_amd64.syso'
+            $windres = Get-Command windres -ErrorAction SilentlyContinue
+            if ($windres -and (Test-Path (Join-Path $goDir 'resources\app.rc'))) {
+                & $windres.Source -I (Join-Path $goDir 'resources') -i (Join-Path $goDir 'resources\app.rc') -O coff -o $syso
+                if ($LASTEXITCODE -ne 0) { throw "windres exited with $LASTEXITCODE" }
+            } elseif ((Get-Command rc -ErrorAction SilentlyContinue) -and (Get-Command cvtres -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $goDir 'resources\app.rc'))) {
+                $resTmp = Join-Path $goDir 'resources\app.res'
+                & rc /nologo /i (Join-Path $goDir 'resources') /fo $resTmp (Join-Path $goDir 'resources\app.rc')
+                if ($LASTEXITCODE -ne 0) { throw "rc.exe exited with $LASTEXITCODE" }
+                & cvtres /NOLOGO /MACHINE:X64 "/OUT:$syso" $resTmp
+                if ($LASTEXITCODE -ne 0) { throw "cvtres.exe exited with $LASTEXITCODE" }
+            }
+            Push-Location $goDir
+            try {
+                & $go build -ldflags="-s -w -H=windowsgui" -o 'SnakeGame-Go.exe' .
+                if ($LASTEXITCODE -ne 0) { throw "go build exited with $LASTEXITCODE" }
+            } finally { Pop-Location }
+            $exe = Join-Path $goDir 'SnakeGame-Go.exe'
+            if ($Package) {
+                $pkgDir = Join-Path $DistDir 'SnakeGame-Go'
+                if (Test-Path $pkgDir) { Remove-Item $pkgDir -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
+                Copy-Item $exe $pkgDir -Force
+                Compress-Archive -Path "$pkgDir\*" -DestinationPath (Join-Path $DistDir 'SnakeGame-Go-win-x64.zip') -Force
+            }
+            Add-Result 'Go' 'PASS' $exe
+        } catch {
+            Add-Result 'Go' 'FAIL' $_.Exception.Message
+        }
+    }
+}
+
+# 10. Rust (raylib-rs)
+if ($targetsToRun -contains 'rust') {
+    $rustDir = Join-Path $Root 'implementations\rust'
+    $cargo = Resolve-ExePath 'cargo' @("$env:USERPROFILE\.cargo\bin\cargo.exe")
+    if (-not $cargo) {
+        Add-Result 'Rust' ($(if ($Strict -or $Target -eq 'rust') { 'FAIL' } else { 'SKIP' })) 'cargo not found'
+    } else {
+        try {
+            Stage-SharedResources -ImplDir $rustDir -ResSubdir 'resources'
+            if (-not $env:LIBCLANG_PATH -and (Test-Path 'C:\Program Files\LLVM\bin')) {
+                $env:LIBCLANG_PATH = 'C:\Program Files\LLVM\bin'
+            }
+            Push-Location $rustDir
+            try {
+                & $cargo build --release
+                if ($LASTEXITCODE -ne 0) { throw "cargo build exited with $LASTEXITCODE" }
+            } finally { Pop-Location }
+            $exe = Join-Path $rustDir 'target\release\SnakeGame-Rust.exe'
+            if ($Package) {
+                $pkgDir = Join-Path $DistDir 'SnakeGame-Rust'
+                if (Test-Path $pkgDir) { Remove-Item $pkgDir -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
+                Copy-Item $exe $pkgDir -Force
+                Compress-Archive -Path "$pkgDir\*" -DestinationPath (Join-Path $DistDir 'SnakeGame-Rust-win-x64.zip') -Force
+            }
+            Add-Result 'Rust' 'PASS' $exe
+        } catch {
+            Add-Result 'Rust' 'FAIL' $_.Exception.Message
+        }
+    }
+}
+
+# 11. Python (raylib-python-cffi)
+if ($targetsToRun -contains 'python') {
+    $pyDir = Join-Path $Root 'implementations\python'
+    $py = Resolve-ExePath 'python' @('C:\Python314\python.exe')
+    if (-not $py) {
+        Add-Result 'Python' ($(if ($Strict -or $Target -eq 'python') { 'FAIL' } else { 'SKIP' })) 'python not found'
+    } else {
+        try {
+            Stage-SharedResources -ImplDir $pyDir -ResSubdir 'resources'
+            $pyFiles = @((Join-Path $pyDir 'main.py'), (Join-Path $pyDir 'SnakeGame-Python.pyw')) + (Get-ChildItem (Join-Path $pyDir 'src\*.py')).FullName
+            & $py -m py_compile @pyFiles
+            if ($LASTEXITCODE -ne 0) { throw "py_compile exited with $LASTEXITCODE" }
+            & $py -c "import pyray" 2>$null
+            if ($LASTEXITCODE -ne 0) { throw "raylib package not installed in Python" }
+            if ($Package) {
+                $pkgDir = Join-Path $DistDir 'SnakeGame-Python'
+                if (Test-Path $pkgDir) { Remove-Item $pkgDir -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path (Join-Path $pkgDir 'src'), (Join-Path $pkgDir 'resources') | Out-Null
+                Copy-Item (Join-Path $pyDir 'main.py'), (Join-Path $pyDir 'SnakeGame-Python.pyw'), (Join-Path $pyDir 'run.bat'), (Join-Path $pyDir 'requirements.txt') $pkgDir -Force
+                Copy-Item (Join-Path $pyDir 'src\*.py') (Join-Path $pkgDir 'src\') -Force
+                Copy-Item (Join-Path $pyDir 'resources\*') (Join-Path $pkgDir 'resources\') -Force
+                Compress-Archive -Path "$pkgDir\*" -DestinationPath (Join-Path $DistDir 'SnakeGame-Python-win-x64.zip') -Force
+            }
+            Add-Result 'Python' 'PASS' (Join-Path $pyDir 'main.py')
+        } catch {
+            Add-Result 'Python' 'FAIL' $_.Exception.Message
         }
     }
 }

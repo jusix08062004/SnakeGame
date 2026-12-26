@@ -1,0 +1,16 @@
+[package]
+name = "snakegame-rust"
+version = "1.0.0"
+edition = "2021"
+authors = ["JusiX (@jusix08062004)"]
+description = "Classic 2D Snake game in Rust using raylib-rs"
+
+[[bin]]
+name = "SnakeGame-Rust"
+path = "src/main.rs"
+
+[dependencies]
+raylib = "5.5"
+
+[build-dependencies]
+winresource = "0.1"

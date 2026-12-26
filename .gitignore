@@ -1,9 +1,14 @@
 # Build outputs & binaries
 dist/
 build/
+target/
+**/target/
 **/build/
 **/bin/
 **/obj/
+**/__pycache__/
+*.pyc
+*.syso
 implementations/cpp/**/x64/
 implementations/cpp/**/Debug/
 implementations/cpp/**/Release/

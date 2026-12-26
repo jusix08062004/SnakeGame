@@ -33,7 +33,26 @@
 - **FFI**: `NativeCall` к `raylib_raku_bridge.dll` (скомпилированной MSVC `cl.exe` со статической `raylib.lib` и встроенными ассетами), т. к. Raku++ `NativeCall` не поддерживает передачу/возврат C-структур по значению.
 - **Запуск**: `run.bat` или `rakupp -I lib SnakeGame.raku`.
 
-## 7. Zig (`implementations/zig`)
+## 7. Zig (`implementations/zig` / `SnakeGame-Zig`)
 - **Компилятор**: `zig 0.17.1+` (`x86_64-windows-gnu`, `-OReleaseFast`, `--subsystem windows`).
 - **FFI**: прямой C ABI (`extern fn` и `extern struct` в `src/raylib.zig`) к `raylibdll.lib` + `raylib.dll` без обёрточного C-моста.
 - **Ресурсы**: встраиваются на этапе компиляции через `@embedFile("resources/...")` в `assets.zig`; иконка и `VERSIONINFO` линкуются из `resources/app.obj`.
+
+## 8. Lua (`implementations/lua` / `SnakeGame-Lua`)
+- **Биндинг**: [`ReiLua`](https://github.com/nullstare/ReiLua) (официальный `BINDINGS.md`, raylib 6.2 + Lua в едином `.exe`).
+- **Структура**: `main.lua` (`RL.config`, `RL.init`, `RL.update`, `RL.draw`, `RL.exit`) и модули `src/{types,world,storage,audio,renderer}.lua`.
+- **Запуск**: `SnakeGame-Lua.exe` или `run.bat`.
+
+## 9. Go (`implementations/go` / `SnakeGame-Go`)
+- **Биндинг**: [`raylib-go`](https://github.com/gen2brain/raylib-go) v0.63.0 (`BINDINGS.md`), сборка Go 1.27+ (`-ldflags="-s -w -H=windowsgui"`).
+- **Ресурсы**: встраиваются внутрь бинарника через `//go:embed resources/*` (`assets.go`) + иконка/версия `app_windows_amd64.syso`.
+- **Аудио/текстуры**: ленивая загрузка из памяти (`LoadWaveFromMemory`, `LoadMusicStreamFromMemory`, `LoadImageFromMemory`).
+
+## 10. Rust (`implementations/rust` / `SnakeGame-Rust`)
+- **Биндинг**: [`raylib` (`raylib-rs`)](https://github.com/raylib-rs/raylib-rs) 5.5 (`BINDINGS.md`).
+- **Ресурсы**: compile-time `include_bytes!` + `winresource` (`build.rs`) для иконки и `VERSIONINFO`, подсистема `#![windows_subsystem = "windows"]`.
+- **Особенности**: безопасный borrow-раздел `Renderer` / `RenderAssets` и ленивая инициализация `RaylibAudio`.
+
+## 11. Python (`implementations/python` / `SnakeGame-Python`)
+- **Биндинг**: [`raylib-python-cffi`](https://github.com/electronstudio/raylib-python-cffi) (`pyray`, `BINDINGS.md`), Python 3.13/3.14.
+- **Структура**: модули `src/{types,world,storage,audio,renderer}.py`, точка входа `main.py`, бес­консольный запуск через `SnakeGame-Python.pyw` / `run.bat`.
