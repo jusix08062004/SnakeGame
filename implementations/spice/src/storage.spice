@@ -1,0 +1,32 @@
+import "std/io/file";
+import "std/type/type-conversion";
+import "types";
+
+ext f<string> rl_app_dir();
+
+f<String> getScorePath(GameMode mode) {
+    String path = String(rl_app_dir());
+    path += (mode == GameMode::WRAP) ? "highscore.txt" : "highscore_walls.txt";
+    return path;
+}
+
+public f<int> loadHighScore(GameMode mode) {
+    String path = getScorePath(mode);
+    string rawPath = path.getRaw();
+    if !fileExists(rawPath) { return 0; }
+
+    Result<String> contentRes = readFile(rawPath);
+    if contentRes.isErr() { return 0; }
+
+    String content = contentRes.unwrap();
+    int val = toInt(content.getRaw());
+    return val >= 0 ? val : 0;
+}
+
+public p saveHighScore(GameMode mode, int score) {
+    if score < 0 { return; }
+    String path = getScorePath(mode);
+    String txt = toString(score);
+    Result<bool> res = writeFile(path.getRaw(), txt.getRaw());
+    if res.isErr() { return; }
+}

@@ -1,0 +1,107 @@
+public const int CELL_SIZE = 30;
+public const int CELL_COUNT = 20;
+public const int MAX_CELLS = 400;
+public const int BOARD_SIZE = 600;
+public const int HUD_HEIGHT = 40;
+public const int GAME_WIDTH = 600;
+public const int GAME_HEIGHT = 640;
+
+public const double BASE_MOVE_INTERVAL = 0.12;
+public const double MIN_MOVE_INTERVAL = 0.06;
+public const double SPEED_STEP_PER_POINT = 0.0008;
+
+public const int REGULAR_FRUIT_POINTS = 10;
+public const int BONUS_FRUIT_POINTS = 30;
+public const double BONUS_LIFETIME_SEC = 5.0;
+public const int BONUS_MIN_DELAY_SEC = 10;
+public const int BONUS_MAX_DELAY_SEC = 15;
+
+// Sprite sheet tile IDs
+public const int TILE_HEAD = 0;
+public const int TILE_HEAD_DEAD = 1;
+public const int TILE_STRAIGHT = 2;
+public const int TILE_TAIL = 3;
+public const int TILE_FRUIT = 4;
+public const int TILE_CORNER_TL = 5;
+public const int TILE_CORNER_TR = 6;
+public const int TILE_CORNER_BL = 7;
+public const int TILE_CORNER_BR = 8;
+
+// Raylib key codes
+public const int KEY_SPACE = 32;
+public const int KEY_A = 65;
+public const int KEY_D = 68;
+public const int KEY_M = 77;
+public const int KEY_P = 80;
+public const int KEY_S = 83;
+public const int KEY_V = 86;
+public const int KEY_W = 87;
+public const int KEY_ESCAPE = 256;
+public const int KEY_ENTER = 257;
+public const int KEY_TAB = 258;
+public const int KEY_RIGHT = 262;
+public const int KEY_LEFT = 263;
+public const int KEY_DOWN = 264;
+public const int KEY_UP = 265;
+public const int KEY_F11 = 300;
+
+public type Direction enum {
+    STOP = 0,
+    LEFT = 1,
+    RIGHT = 2,
+    UP = 3,
+    DOWN = 4
+}
+
+public type GameState enum {
+    MENU = 0,
+    PLAYING = 1,
+    PAUSED = 2,
+    GAMEOVER_SCREEN = 3,
+    VICTORY_SCREEN = 4
+}
+
+public type GameMode enum {
+    WRAP = 0,
+    WALLS = 1
+}
+
+public type SnakeSegment struct {
+    public int x = 0
+    public int y = 0
+    public Direction dir = Direction::STOP
+}
+
+public type FoodPoint struct {
+    public int x = 0
+    public int y = 0
+}
+
+public type Particle struct {
+    public double x = 0.0
+    public double y = 0.0
+    public double vx = 0.0
+    public double vy = 0.0
+    public double life = 0.0
+    public double maxLife = 0.0
+    public double radius = 3.0
+    public int r = 255
+    public int g = 255
+    public int b = 255
+}
+
+public type FloatingText struct {
+    public double x = 0.0
+    public double y = 0.0
+    public double life = 0.0
+    public double maxLife = 0.0
+    public int points = 0
+    public bool isBonus = false
+}
+
+public type StepEvents struct {
+    public bool ateFruit = false
+    public bool ateBonus = false
+    public bool crashed = false
+    public bool won = false
+}

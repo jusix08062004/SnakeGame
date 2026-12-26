@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SnakeGame_C_Sharp</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <StartupObject></StartupObject>
+    <ApplicationIcon>Resources\snake.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <AssemblyTitle>SnakeGame (C# / Raylib-cs)</AssemblyTitle>
+    <Product>SnakeGame</Product>
+    <Authors>JusiX (@jusix08062004)</Authors>
+    <Company>JusiX</Company>
+    <Description>2D Arcade Snake Game built with C# and Raylib-cs</Description>
+    <Copyright>Copyright (c) 2026 JusiX (@jusix08062004)</Copyright>
+    <RepositoryUrl>https://github.com/jusix08062004/SnakeGame</RepositoryUrl>
+    <NuGetAuditMode>all</NuGetAuditMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\background.mp3" />
+    <None Remove="Resources\eat.wav" />
+    <None Remove="Resources\gameover.wav" />
+    <None Remove="Resources\snake.png" />
+    <None Remove="Resources\snake_body.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\snake.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\background.mp3" />
+    <EmbeddedResource Include="Resources\eat.wav" />
+    <EmbeddedResource Include="Resources\gameover.wav" />
+    <EmbeddedResource Include="Resources\snake.png" />
+    <EmbeddedResource Include="Resources\snake_body.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Raylib-cs" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

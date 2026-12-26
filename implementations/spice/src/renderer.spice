@@ -1,0 +1,311 @@
+import "std/math/fct";
+import "types";
+import "world";
+
+ext p rl_begin_canvas(int, int, int);
+ext p rl_present_canvas(int, int);
+ext p rl_draw_rect(int, int, int, int, int, int, int, int);
+ext p rl_draw_rect_lines(double, double, double, double, double, int, int, int, int);
+ext p rl_draw_line(int, int, int, int, int, int, int, int);
+ext p rl_draw_circle(int, int, double, int, int, int, int);
+ext p rl_draw_sprite(int, double, double, double, double, double, double, double, int, int, int, int);
+ext p rl_draw_text(string, int, int, int, int, int, int, int);
+ext f<int> rl_measure_text(string, int);
+ext f<int> snprintf(char*, unsigned long, string, ...);
+
+public type Renderer struct {
+    public int width = GAME_WIDTH
+}
+
+public p Renderer.ctor() {
+    this.width = GAME_WIDTH;
+}
+
+f<String> fmtInt4(string fmt, int val) {
+    char[64] buf;
+    int _ = snprintf(&buf[0], 64ul, fmt, val);
+    unsafe {
+        return String(cast<string>(&buf[0]));
+    }
+}
+
+f<String> fmtTwoInts(string fmt, int a, int b) {
+    char[64] buf;
+    int _ = snprintf(&buf[0], 64ul, fmt, a, b);
+    unsafe {
+        return String(cast<string>(&buf[0]));
+    }
+}
+
+public p Renderer.draw(SnakeWorld* world, GameState state, GameMode menuMode, int highScore, bool muted) {
+    rl_begin_canvas(80, 80, 80);
+
+    if state == GameState::MENU {
+        this.drawMenu(menuMode, highScore, muted, world.elapsedTime);
+    } else {
+        this.drawBoardAndWorld(world, state, highScore, muted);
+        if state == GameState::PAUSED || state == GameState::GAMEOVER_SCREEN || state == GameState::VICTORY_SCREEN {
+            this.drawOverlay(state, world.score, highScore);
+        }
+    }
+
+    rl_present_canvas(GAME_WIDTH, GAME_HEIGHT);
+}
+
+p Renderer.drawMenu(GameMode menuMode, int highScore, bool muted, double time) {
+    for int y = 0; y < GAME_HEIGHT; y += 4 {
+        int g = 18 + y * 34 / GAME_HEIGHT;
+        rl_draw_rect(0, y, GAME_WIDTH, 4, 10, g, 18, 255);
+    }
+
+    double bob = sin(time * 2.5) * 4.0;
+    rl_draw_sprite(TILE_HEAD, cast<double>(BOARD_SIZE) * 0.5 - 36.0, 95.0 + bob, 72.0, 72.0, 0.0, 0.0, 0.0, 255, 255, 255, 255);
+
+    string title = "SPICE SNAKE GAME";
+    rl_draw_text(title, (BOARD_SIZE - rl_measure_text(title, 38)) / 2, 190, 38, 0, 228, 48, 255);
+
+    string startPrompt = "Press [ENTER] to Start";
+    int pulse = 190 + cast<int>(65.0 * sin(time * 4.0));
+    rl_draw_text(startPrompt, (BOARD_SIZE - rl_measure_text(startPrompt, 22)) / 2, 265, 22, 245, 245, 245, pulse);
+
+    string modeText = menuMode == GameMode::WRAP
+        ? "[TAB] Mode: WRAP (No Walls)"
+        : "[TAB] Mode: WALLS (Classic)";
+    if menuMode == GameMode::WRAP {
+        rl_draw_text(modeText, (BOARD_SIZE - rl_measure_text(modeText, 20)) / 2, 320, 20, 102, 191, 255, 255);
+    } else {
+        rl_draw_text(modeText, (BOARD_SIZE - rl_measure_text(modeText, 20)) / 2, 320, 20, 255, 161, 0, 255);
+    }
+
+    String hsStr = fmtInt4("HIGH SCORE: %04d", highScore);
+    string hsText = hsStr.getRaw();
+    rl_draw_text(hsText, (BOARD_SIZE - rl_measure_text(hsText, 22)) / 2, 375, 22, 255, 203, 0, 255);
+
+    string authorText = "v1.0  |  by JusiX (@jusix08062004)";
+    rl_draw_text(authorText, (BOARD_SIZE - rl_measure_text(authorText, 17)) / 2, 430, 17, 135, 195, 150, 255);
+
+    string controls = "WASD/Arrows: Move  |  P/ESC: Pause  |  V: Mute";
+    rl_draw_text(controls, (BOARD_SIZE - rl_measure_text(controls, 16)) / 2, 540, 16, 200, 200, 200, 255);
+
+    string footer = muted
+        ? "[F11] Fullscreen   |   Audio: MUTED   |   [ESC] Exit"
+        : "[F11] Fullscreen   |   Audio: ON   |   [ESC] Exit";
+    rl_draw_text(footer, (BOARD_SIZE - rl_measure_text(footer, 15)) / 2, 575, 15, 130, 130, 130, 255);
+}
+
+p Renderer.drawBoardAndWorld(SnakeWorld* world, GameState state, int highScore, bool muted) {
+    double shakeX = 0.0;
+    double shakeY = 0.0;
+    if world.shakeTimer > 0.0 {
+        double mag = (world.shakeTimer / 0.28) * 6.0;
+        shakeX = sin(world.elapsedTime * 75.0) * mag;
+        shakeY = cos(world.elapsedTime * 63.0) * mag;
+    }
+
+    for int row = 0; row < CELL_COUNT; row++ {
+        for int col = 0; col < CELL_COUNT; col++ {
+            bool isEven = (row + col) % 2 == 0;
+            int r = isEven ? 38 : 46;
+            int g = isEven ? 114 : 132;
+            int b = isEven ? 56 : 66;
+            rl_draw_rect(
+                col * CELL_SIZE + cast<int>(shakeX),
+                row * CELL_SIZE + cast<int>(shakeY),
+                CELL_SIZE,
+                CELL_SIZE,
+                r, g, b, 255
+            );
+        }
+    }
+
+    if world.mode == GameMode::WALLS {
+        rl_draw_rect_lines(shakeX, shakeY, cast<double>(BOARD_SIZE), cast<double>(BOARD_SIZE), 4.0, 220, 75, 55, 220);
+    }
+
+    // Fruit
+    double fruitPulse = 1.0 + 0.06 * sin(world.elapsedTime * 5.0);
+    double fruitSize = cast<double>(CELL_SIZE) * fruitPulse;
+    rl_draw_sprite(
+        TILE_FRUIT,
+        (cast<double>(world.fruit.x) + 0.5) * cast<double>(CELL_SIZE) + shakeX,
+        (cast<double>(world.fruit.y) + 0.5) * cast<double>(CELL_SIZE) + shakeY,
+        fruitSize, fruitSize,
+        fruitSize * 0.5, fruitSize * 0.5,
+        0.0,
+        255, 255, 255, 255
+    );
+
+    // Bonus fruit
+    if world.bonusActive {
+        double bPulse = 1.05 + 0.10 * sin(world.elapsedTime * 9.0);
+        double bSize = cast<double>(CELL_SIZE) * bPulse;
+        double alpha = world.bonusTimer < 2.0 ? (0.45 + 0.55 * sin(world.bonusTimer * 14.0)) : 1.0;
+        double cx = (cast<double>(world.bonusFruit.x) + 0.5) * cast<double>(CELL_SIZE) + shakeX;
+        double cy = (cast<double>(world.bonusFruit.y) + 0.5) * cast<double>(CELL_SIZE) + shakeY;
+
+        rl_draw_circle(cast<int>(cx), cast<int>(cy), cast<double>(CELL_SIZE) * 0.55, 255, 203, 0, cast<int>(70.0 * alpha));
+        rl_draw_sprite(
+            TILE_FRUIT,
+            cx, cy, bSize, bSize,
+            bSize * 0.5, bSize * 0.5,
+            0.0,
+            255, 203, 0, cast<int>(255.0 * alpha)
+        );
+
+        double ratio = world.bonusTimer / BONUS_LIFETIME_SEC;
+        if ratio < 0.0 { ratio = 0.0; }
+        if ratio > 1.0 { ratio = 1.0; }
+        rl_draw_rect(
+            world.bonusFruit.x * CELL_SIZE + 3 + cast<int>(shakeX),
+            world.bonusFruit.y * CELL_SIZE + CELL_SIZE - 4 + cast<int>(shakeY),
+            cast<int>(cast<double>(CELL_SIZE - 6) * ratio),
+            3,
+            255, 203, 0, 255
+        );
+    }
+
+    // Tail & body
+    unsigned long tailLen = world.tail.getSize();
+    for unsigned long i = 0l; i < tailLen; i++ {
+        SnakeSegment seg = world.tail.get(i);
+        Direction currentDir = seg.dir;
+        Direction nextDir = (i == tailLen - 1l) ? currentDir : world.tail.get(i + 1l).dir;
+
+        int tileId = TILE_STRAIGHT;
+        double rotation = 0.0;
+
+        if i == tailLen - 1l {
+            tileId = TILE_TAIL;
+            if currentDir == Direction::UP { rotation = 0.0; }
+            else if currentDir == Direction::DOWN { rotation = 180.0; }
+            else if currentDir == Direction::LEFT { rotation = 270.0; }
+            else if currentDir == Direction::RIGHT { rotation = 90.0; }
+        } else if currentDir == nextDir {
+            if currentDir == Direction::LEFT || currentDir == Direction::RIGHT {
+                rotation = 90.0;
+            }
+        } else {
+            if (nextDir == Direction::UP && currentDir == Direction::RIGHT) || (nextDir == Direction::LEFT && currentDir == Direction::DOWN) {
+                tileId = TILE_CORNER_TL;
+            } else if (nextDir == Direction::UP && currentDir == Direction::LEFT) || (nextDir == Direction::RIGHT && currentDir == Direction::DOWN) {
+                tileId = TILE_CORNER_TR;
+            } else if (nextDir == Direction::DOWN && currentDir == Direction::RIGHT) || (nextDir == Direction::LEFT && currentDir == Direction::UP) {
+                tileId = TILE_CORNER_BL;
+            } else if (nextDir == Direction::DOWN && currentDir == Direction::LEFT) || (nextDir == Direction::RIGHT && currentDir == Direction::UP) {
+                tileId = TILE_CORNER_BR;
+            }
+        }
+
+        rl_draw_sprite(
+            tileId,
+            (cast<double>(seg.x) + 0.5) * cast<double>(CELL_SIZE) + shakeX,
+            (cast<double>(seg.y) + 0.5) * cast<double>(CELL_SIZE) + shakeY,
+            cast<double>(CELL_SIZE),
+            cast<double>(CELL_SIZE),
+            cast<double>(CELL_SIZE) * 0.5,
+            cast<double>(CELL_SIZE) * 0.5,
+            rotation,
+            255, 255, 255, 255
+        );
+    }
+
+    // Head
+    double headAngle = 0.0;
+    if world.head.dir == Direction::RIGHT { headAngle = 90.0; }
+    else if world.head.dir == Direction::DOWN { headAngle = 180.0; }
+    else if world.head.dir == Direction::LEFT { headAngle = 270.0; }
+
+    int headTile = (state == GameState::GAMEOVER_SCREEN) ? TILE_HEAD_DEAD : TILE_HEAD;
+    rl_draw_sprite(
+        headTile,
+        (cast<double>(world.head.x) + 0.5) * cast<double>(CELL_SIZE) + shakeX,
+        (cast<double>(world.head.y) + 0.5) * cast<double>(CELL_SIZE) + shakeY,
+        cast<double>(CELL_SIZE),
+        cast<double>(CELL_SIZE),
+        cast<double>(CELL_SIZE) * 0.5,
+        cast<double>(CELL_SIZE) * 0.5,
+        headAngle + 180.0,
+        255, 255, 255, 255
+    );
+
+    // Particles
+    for unsigned long i = 0l; i < world.particles.getSize(); i++ {
+        Particle pt = world.particles.get(i);
+        double a = pt.life / pt.maxLife;
+        if a < 0.0 { a = 0.0; }
+        if a > 1.0 { a = 1.0; }
+        rl_draw_circle(cast<int>(pt.x + shakeX), cast<int>(pt.y + shakeY), pt.radius * a, pt.r, pt.g, pt.b, cast<int>(255.0 * a));
+    }
+
+    // Floating score popups
+    for unsigned long i = 0l; i < world.popups.getSize(); i++ {
+        FloatingText ft = world.popups.get(i);
+        double a = ft.life / ft.maxLife;
+        if a < 0.0 { a = 0.0; }
+        if a > 1.0 { a = 1.0; }
+        String popStr = fmtInt4("+%d", ft.points);
+        string txt = popStr.getRaw();
+        int tw = rl_measure_text(txt, 18);
+        if ft.isBonus {
+            rl_draw_text(txt, cast<int>(ft.x - cast<double>(tw) * 0.5 + shakeX), cast<int>(ft.y + shakeY), 18, 255, 203, 0, cast<int>(255.0 * a));
+        } else {
+            rl_draw_text(txt, cast<int>(ft.x - cast<double>(tw) * 0.5 + shakeX), cast<int>(ft.y + shakeY), 18, 245, 245, 245, cast<int>(255.0 * a));
+        }
+    }
+
+    // HUD
+    rl_draw_rect(0, BOARD_SIZE, GAME_WIDTH, HUD_HEIGHT, 14, 18, 22, 255);
+    rl_draw_line(0, BOARD_SIZE, GAME_WIDTH, BOARD_SIZE, 45, 70, 55, 255);
+
+    String scoreStr = fmtInt4("SCORE: %04d", world.score);
+    rl_draw_text(scoreStr.getRaw(), 14, BOARD_SIZE + 10, 20, 245, 245, 245, 255);
+
+    String spdStr = fmtInt4("SPD: %d%%", cast<int>(world.speedPercent()));
+    rl_draw_text(spdStr.getRaw(), 170, BOARD_SIZE + 10, 20, 0, 228, 48, 255);
+
+    String bestStr = fmtInt4("BEST: %04d", highScore);
+    rl_draw_text(bestStr.getRaw(), 290, BOARD_SIZE + 10, 20, 255, 203, 0, 255);
+
+    if world.mode == GameMode::WRAP {
+        rl_draw_text("WRAP", 445, BOARD_SIZE + 11, 18, 102, 191, 255, 255);
+    } else {
+        rl_draw_text("WALL", 445, BOARD_SIZE + 11, 18, 255, 161, 0, 255);
+    }
+
+    if muted {
+        rl_draw_text("[MUTE]", 512, BOARD_SIZE + 11, 18, 230, 41, 55, 255);
+    } else {
+        rl_draw_text("[SND]", 512, BOARD_SIZE + 11, 18, 200, 200, 200, 255);
+    }
+}
+
+p Renderer.drawOverlay(GameState state, int score, int highScore) {
+    rl_draw_rect(0, 0, BOARD_SIZE, BOARD_SIZE, 0, 0, 0, 165);
+
+    if state == GameState::PAUSED {
+        string title = "PAUSED";
+        rl_draw_text(title, (BOARD_SIZE - rl_measure_text(title, 38)) / 2, BOARD_SIZE / 2 - 50, 38, 245, 245, 245, 255);
+        string sub1 = "[ENTER / P / SPACE] Resume";
+        rl_draw_text(sub1, (BOARD_SIZE - rl_measure_text(sub1, 20)) / 2, BOARD_SIZE / 2 + 10, 20, 200, 200, 200, 255);
+        string sub2 = "[M] Main Menu";
+        rl_draw_text(sub2, (BOARD_SIZE - rl_measure_text(sub2, 20)) / 2, BOARD_SIZE / 2 + 42, 20, 130, 130, 130, 255);
+        return;
+    }
+
+    bool isWin = state == GameState::VICTORY_SCREEN;
+    string endTitle = isWin ? "YOU WIN!" : "GAME OVER";
+    if isWin {
+        rl_draw_text(endTitle, (BOARD_SIZE - rl_measure_text(endTitle, 40)) / 2, BOARD_SIZE / 2 - 65, 40, 255, 203, 0, 255);
+    } else {
+        rl_draw_text(endTitle, (BOARD_SIZE - rl_measure_text(endTitle, 40)) / 2, BOARD_SIZE / 2 - 65, 40, 230, 41, 55, 255);
+    }
+
+    String scStr = fmtTwoInts("SCORE: %d   |   BEST: %d", score, highScore);
+    string scText = scStr.getRaw();
+    rl_draw_text(scText, (BOARD_SIZE - rl_measure_text(scText, 22)) / 2, BOARD_SIZE / 2 - 10, 22, 245, 245, 245, 255);
+
+    string p1 = "[ENTER] Play Again";
+    rl_draw_text(p1, (BOARD_SIZE - rl_measure_text(p1, 20)) / 2, BOARD_SIZE / 2 + 35, 20, 0, 228, 48, 255);
+    string p2 = "[M / ESC] Main Menu";
+    rl_draw_text(p2, (BOARD_SIZE - rl_measure_text(p2, 20)) / 2, BOARD_SIZE / 2 + 68, 20, 200, 200, 200, 255);
+}

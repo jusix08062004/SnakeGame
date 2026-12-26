@@ -1,0 +1,28 @@
+{
+  "langrev": "1",
+  "warnings": [ "no-unused" ],
+  "dependency-search-paths": [ "lib" ],
+  "dependencies": [],
+  "authors": [ "Senior Game Dev" ],
+  "version": "1.0.0",
+  "sources": [ "src/**" ],
+  "output": "build",
+  "wincrt": "dynamic",
+  "linker-search-paths": [ "libs" ],
+  "linked-libraries": [
+    "raylib",
+    "winmm",
+    "user32",
+    "gdi32",
+    "shell32",
+    "kernel32",
+    "opengl32"
+  ],
+  "targets": {
+    "snake_c3": {
+      "type": "executable",
+      "win-subsystem": "windows",
+      "link-args": [ "resources/app.res" ]
+    }
+  }
+}

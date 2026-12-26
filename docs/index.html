@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnakeGame — 6 Languages on raylib 5.5.0 | JusiX</title>
+  <link rel="icon" type="image/png" href="assets/snake.png" />
+  <style>
+    :root {
+      --bg: #0b1410;
+      --surface: #122019;
+      --surface-2: #172b21;
+      --border: #254634;
+      --text: #eaf5ee;
+      --muted: #9ebba9;
+      --accent: #22b14c;
+      --accent-2: #48d66c;
+      --gold: #ffcb00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top center, #132c1e 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; }
+    header { text-align: center; margin-bottom: 52px; }
+    .hero-icon {
+      width: 84px; height: 84px; border-radius: 20px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 10px; margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    h1 { font-size: 2.8rem; letter-spacing: -0.02em; color: var(--accent-2); }
+    .subtitle { color: var(--muted); font-size: 1.15rem; margin-top: 10px; }
+    .author-pill {
+      display: inline-block; margin-top: 16px; padding: 6px 14px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--gold); font-size: 0.92rem; font-weight: 600; text-decoration: none;
+    }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+    .btn {
+      padding: 11px 22px; border-radius: 10px; text-decoration: none; font-weight: 600;
+      border: 1px solid var(--border); transition: transform .15s ease, background .15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--accent); color: #05150a; border-color: var(--accent-2); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+    section { margin-top: 48px; }
+    h2 { font-size: 1.55rem; margin-bottom: 18px; border-left: 4px solid var(--accent); padding-left: 12px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; transition: border-color .15s ease;
+    }
+    .card:hover { border-color: var(--accent); }
+    .card h3 { color: var(--accent-2); margin-bottom: 8px; font-size: 1.15rem; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+    .tag {
+      display: inline-block; margin-top: 10px; font-size: 0.78rem; padding: 3px 9px;
+      border-radius: 6px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .arch-box {
+      display: flex; gap: 28px; align-items: center; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+    }
+    .atlas {
+      width: 192px; height: 192px; background: #0d1912; border-radius: 12px;
+      border: 1px solid var(--border); padding: 8px; image-rendering: auto;
+    }
+    pre {
+      background: #08100c; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; overflow-x: auto; color: #bfe8cb; font-size: 0.9rem; flex: 1; min-width: 280px;
+    }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
+    th { background: var(--surface-2); color: var(--accent-2); }
+    footer { text-align: center; margin-top: 64px; color: var(--muted); font-size: 0.9rem; }
+    a { color: var(--accent-2); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img class="hero-icon" src="assets/snake.png" alt="SnakeGame Icon" />
+      <h1>SnakeGame Multi-Language</h1>
+      <p class="subtitle">Одна 2D-аркада на <strong>raylib 5.5.0</strong> — шесть языков программирования, единая архитектура и бесшовный HD-арт</p>
+      <a class="author-pill" href="https://github.com/jusix08062004">Автор: JusiX (@jusix08062004)</a>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/jusix08062004/SnakeGame/releases/latest">Скачать релиз v1.0.0</a>
+        <a class="btn btn-secondary" href="https://github.com/jusix08062004/SnakeGame">Открыть на GitHub</a>
+        <a class="btn btn-secondary" href="ARCHITECTURE.md">Архитектура</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Шесть реализаций</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>C++20</h3>
+          <p>Нативная сборка MSVC v145 (Debug &amp; Release x64), RAII-подсистемы и Win32 RCDATA-ресурсы со статической линковкой raylib.</p>
+          <span class="tag">implementations/cpp</span>
+        </div>
+        <div class="card">
+          <h3>C# (.NET 10)</h3>
+          <p>Детерминированный <code>IDisposable</code>, безопасное хранилище рекордов и встроенные ресурсы через <code>Raylib-cs 8.0.0</code>.</p>
+          <span class="tag">implementations/csharp</span>
+        </div>
+        <div class="card">
+          <h3>C3</h3>
+          <p>Прямой C ABI (<code>extern fn</code>) к <code>raylib.lib</code>, компиляция через LLVM 22, встроенные через <code>$embed</code> ассеты и <code>@winmain</code>.</p>
+          <span class="tag">implementations/c3</span>
+        </div>
+        <div class="card">
+          <h3>Spice</h3>
+          <p>Модульная архитектура на Spice 0.29+ с тонким C-мостом и вшитыми байтовыми ресурсами.</p>
+          <span class="tag">implementations/spice</span>
+        </div>
+        <div class="card">
+          <h3>PascalABC.NET</h3>
+          <p>Прямой P/Invoke к <code>raylib.dll</code> (x64) с бинарно-совместимыми структурами, <code>{$resource}</code> и иконкой приложения.</p>
+          <span class="tag">implementations/pascalabc</span>
+        </div>
+        <div class="card">
+          <h3>Raku++</h3>
+          <p>Модульная игра на Raku++ 5.13 с <code>NativeCall</code> через <code>libffi-8.dll</code> и нативной bridge-библиотекой.</p>
+          <span class="tag">implementations/rakupp</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Архитектура и HD Спрайт-шит</h2>
+      <div class="arch-box">
+        <img class="atlas" src="assets/snake_body.png" alt="432x432 Snake Sprite Sheet" />
+        <pre>Entry Point (main / Main / @winmain)
+ └─ SnakeGame (Orchestrator &amp; State Machine)
+     ├─ SnakeWorld        (2-slot InputQueue, WRAP/WALLS, Particles, Popups)
+     ├─ HighScoreStorage  (Safe per-mode persistence)
+     ├─ AudioManager      (Music stream, Eat/Crash SFX, Mute [V])
+     └─ Renderer          (600x640 RenderTexture2D + Letterbox + 8px padded 432x432 Atlas)</pre>
+      </div>
+    </section>
+
+    <section>
+      <h2>Управление</h2>
+      <table>
+        <thead>
+          <tr><th>Клавиша</th><th>Действие</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>W A S D</code> / <code>Стрелки</code></td><td>Направление движения (2-слотовый буфер поворотов)</td></tr>
+          <tr><td><code>TAB</code> (в меню)</td><td>Режим <code>WRAP</code> (без стен) или <code>WALLS</code> (стены)</td></tr>
+          <tr><td><code>ENTER</code> / <code>SPACE</code></td><td>Старт / Перезапуск / Снятие с паузы</td></tr>
+          <tr><td><code>P</code> / <code>ESC</code></td><td>Пауза / Назад в меню / Выход (из меню)</td></tr>
+          <tr><td><code>V</code></td><td>Включить / выключить звук (<code>MUTE</code>)</td></tr>
+          <tr><td><code>F11</code></td><td>Полноэкранный режим</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>MIT License © 2026 <strong>JusiX</strong> (<a href="https://github.com/jusix08062004">@jusix08062004</a>)</p>
+    </footer>
+  </div>
+</body>
+</html>

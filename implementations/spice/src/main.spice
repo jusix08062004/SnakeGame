@@ -1,0 +1,166 @@
+#![
+    core.linker.additionalSource = "raylib_bridge.c",
+    core.linker.additionalSource = "assets_data.c",
+    core.windows.linker.flag = "resources/app.o",
+    core.windows.linker.flag = "-mwindows",
+    core.windows.linker.flag = "-Llibs",
+    core.windows.linker.flag = "-lraylibdll",
+    core.windows.linker.flag = "-lwinmm",
+    core.windows.linker.flag = "-luser32",
+    core.windows.linker.flag = "-lgdi32",
+    core.windows.linker.flag = "-lshell32",
+    core.windows.linker.flag = "-lkernel32",
+    core.windows.linker.flag = "-lopengl32"
+]
+
+import "types";
+import "world";
+import "storage";
+import "audio";
+import "renderer";
+
+ext p rl_init_all(int, int, string);
+ext p rl_shutdown_all();
+ext f<int> rl_window_should_close();
+ext f<int> rl_is_key_pressed(int);
+ext p rl_toggle_fullscreen();
+ext f<double> rl_get_frame_time();
+
+type SnakeGame struct {
+    GameState state = GameState::MENU
+    GameMode selectedMode = GameMode::WRAP
+    int highScore = 0
+    bool exitRequested = false
+    AudioManager audioMgr
+    Renderer gfx
+    SnakeWorld gameWorld
+}
+
+p SnakeGame.ctor() {
+    rl_init_all(GAME_WIDTH, GAME_HEIGHT, "Spice Snake Game");
+    this.state = GameState::MENU;
+    this.selectedMode = GameMode::WRAP;
+    this.exitRequested = false;
+    this.audioMgr = AudioManager{};
+    this.gfx = Renderer();
+    this.gameWorld = SnakeWorld();
+    this.highScore = loadHighScore(this.selectedMode);
+    this.gameWorld.reset(this.selectedMode);
+}
+
+p SnakeGame.dtor() {
+    rl_shutdown_all();
+}
+
+p SnakeGame.startNewRun() {
+    this.highScore = loadHighScore(this.selectedMode);
+    this.gameWorld.reset(this.selectedMode);
+    this.audioMgr.startMusic();
+    this.state = GameState::PLAYING;
+}
+
+p SnakeGame.handleEvents() {
+    if rl_is_key_pressed(KEY_F11) != 0 { rl_toggle_fullscreen(); }
+    if rl_is_key_pressed(KEY_V) != 0 { this.audioMgr.toggleMute(); }
+
+    if this.state == GameState::MENU {
+        if rl_is_key_pressed(KEY_TAB) != 0 {
+            this.selectedMode = (this.selectedMode == GameMode::WRAP) ? GameMode::WALLS : GameMode::WRAP;
+            this.highScore = loadHighScore(this.selectedMode);
+        }
+        if rl_is_key_pressed(KEY_ENTER) != 0 || rl_is_key_pressed(KEY_SPACE) != 0 {
+            this.startNewRun();
+        }
+        if rl_is_key_pressed(KEY_ESCAPE) != 0 {
+            this.exitRequested = true;
+        }
+    } else if this.state == GameState::PLAYING {
+        if rl_is_key_pressed(KEY_ESCAPE) != 0 || rl_is_key_pressed(KEY_P) != 0 {
+            this.state = GameState::PAUSED;
+            this.audioMgr.pauseMusic();
+            return;
+        }
+        if rl_is_key_pressed(KEY_A) != 0 || rl_is_key_pressed(KEY_LEFT) != 0  { this.gameWorld.queueDirection(Direction::LEFT); }
+        if rl_is_key_pressed(KEY_D) != 0 || rl_is_key_pressed(KEY_RIGHT) != 0 { this.gameWorld.queueDirection(Direction::RIGHT); }
+        if rl_is_key_pressed(KEY_W) != 0 || rl_is_key_pressed(KEY_UP) != 0    { this.gameWorld.queueDirection(Direction::UP); }
+        if rl_is_key_pressed(KEY_S) != 0 || rl_is_key_pressed(KEY_DOWN) != 0  { this.gameWorld.queueDirection(Direction::DOWN); }
+    } else if this.state == GameState::PAUSED {
+        if rl_is_key_pressed(KEY_ESCAPE) != 0 || rl_is_key_pressed(KEY_P) != 0 ||
+           rl_is_key_pressed(KEY_ENTER) != 0 || rl_is_key_pressed(KEY_SPACE) != 0 {
+            this.state = GameState::PLAYING;
+            this.audioMgr.resumeMusic();
+        } else if rl_is_key_pressed(KEY_M) != 0 {
+            this.audioMgr.stopMusic();
+            this.state = GameState::MENU;
+        }
+    } else if this.state == GameState::GAMEOVER_SCREEN || this.state == GameState::VICTORY_SCREEN {
+        if rl_is_key_pressed(KEY_ENTER) != 0 {
+            this.startNewRun();
+        } else if rl_is_key_pressed(KEY_M) != 0 || rl_is_key_pressed(KEY_ESCAPE) != 0 {
+            this.audioMgr.stopMusic();
+            this.state = GameState::MENU;
+        }
+    }
+}
+
+p SnakeGame.update(double dt) {
+    this.audioMgr.update();
+
+    StepEvents events = StepEvents{};
+    if this.state == GameState::MENU {
+        this.gameWorld.update(dt, &events);
+        return;
+    }
+
+    if this.state != GameState::PLAYING {
+        if this.state == GameState::GAMEOVER_SCREEN || this.state == GameState::VICTORY_SCREEN {
+            this.gameWorld.update(dt, &events);
+        }
+        return;
+    }
+
+    this.gameWorld.update(dt, &events);
+
+    if events.ateFruit || events.ateBonus {
+        this.audioMgr.playEat();
+        if this.gameWorld.score > this.highScore {
+            this.highScore = this.gameWorld.score;
+            saveHighScore(this.selectedMode, this.highScore);
+        }
+    }
+
+    if events.crashed {
+        this.audioMgr.stopMusic();
+        this.audioMgr.playGameOver();
+        if this.gameWorld.score > this.highScore {
+            this.highScore = this.gameWorld.score;
+            saveHighScore(this.selectedMode, this.highScore);
+        }
+        this.state = GameState::GAMEOVER_SCREEN;
+    } else if events.won {
+        this.audioMgr.stopMusic();
+        if this.gameWorld.score > this.highScore {
+            this.highScore = this.gameWorld.score;
+            saveHighScore(this.selectedMode, this.highScore);
+        }
+        this.state = GameState::VICTORY_SCREEN;
+    }
+}
+
+p SnakeGame.draw() {
+    this.gfx.draw(&this.gameWorld, this.state, this.selectedMode, this.highScore, this.audioMgr.muted);
+}
+
+f<bool> SnakeGame.shouldClose() {
+    return this.exitRequested || rl_window_should_close() != 0;
+}
+
+f<int> main() {
+    SnakeGame game = SnakeGame();
+    while !game.shouldClose() {
+        game.handleEvents();
+        game.update(rl_get_frame_time());
+        game.draw();
+    }
+    return 0;
+}

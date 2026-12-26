@@ -1,0 +1,311 @@
+import "std/data/vector";
+import "std/math/fct";
+import "types";
+
+ext f<int> rl_get_random(int, int);
+
+f<bool> isOpposite(Direction a, Direction b) {
+    return (a == Direction::LEFT && b == Direction::RIGHT) ||
+           (a == Direction::RIGHT && b == Direction::LEFT) ||
+           (a == Direction::UP && b == Direction::DOWN) ||
+           (a == Direction::DOWN && b == Direction::UP);
+}
+
+public type SnakeWorld struct {
+    public GameMode mode = GameMode::WRAP
+    public SnakeSegment head
+    public Vector<SnakeSegment> tail
+
+    public FoodPoint fruit
+    public FoodPoint bonusFruit
+    public bool bonusActive = false
+    public double bonusTimer = 0.0
+    public double bonusSpawnTimer = 0.0
+
+    public Direction dir = Direction::STOP
+    Direction[2] inputQueue
+    int inputCount = 0
+
+    public int score = 0
+    public bool gameOver = false
+    public bool victory = false
+    double moveTimer = 0.0
+    public double shakeTimer = 0.0
+    public double elapsedTime = 0.0
+
+    public Vector<Particle> particles
+    public Vector<FloatingText> popups
+}
+
+public p SnakeWorld.ctor() {
+    this.head = SnakeSegment{};
+    this.tail = Vector<SnakeSegment>();
+    this.fruit = FoodPoint{};
+    this.bonusFruit = FoodPoint{};
+    this.particles = Vector<Particle>();
+    this.popups = Vector<FloatingText>();
+    this.reset(GameMode::WRAP);
+}
+
+public p SnakeWorld.reset(GameMode mode) {
+    this.mode = mode;
+    this.gameOver = false;
+    this.victory = false;
+    this.dir = Direction::STOP;
+    this.inputQueue[0] = Direction::STOP;
+    this.inputQueue[1] = Direction::STOP;
+    this.inputCount = 0;
+    this.score = 0;
+    this.moveTimer = 0.0;
+    this.shakeTimer = 0.0;
+    this.elapsedTime = 0.0;
+
+    this.head = SnakeSegment{ CELL_COUNT / 2, CELL_COUNT / 2, Direction::STOP };
+    this.tail.clear();
+    this.tail.pushBack(SnakeSegment{ this.head.x, this.head.y + 1, Direction::UP });
+
+    this.bonusActive = false;
+    this.bonusTimer = 0.0;
+    this.bonusSpawnTimer = cast<double>(rl_get_random(BONUS_MIN_DELAY_SEC, BONUS_MAX_DELAY_SEC));
+
+    this.particles.clear();
+    this.popups.clear();
+
+    if !this.spawnOnFreeCell(&this.fruit, false) {
+        this.victory = true;
+    }
+}
+
+public p SnakeWorld.queueDirection(Direction next) {
+    if next == Direction::STOP || this.gameOver || this.victory { return; }
+    if this.inputCount >= 2 { return; }
+
+    Direction refDir = this.inputCount > 0 ? this.inputQueue[this.inputCount - 1] : this.dir;
+
+    // Tail starts directly below head at (head.x, head.y + 1), so disallow DOWN on first move.
+    if refDir == Direction::STOP && next == Direction::DOWN { return; }
+    if next == refDir || isOpposite(next, refDir) { return; }
+
+    this.inputQueue[this.inputCount] = next;
+    this.inputCount++;
+}
+
+public f<double> SnakeWorld.moveInterval() {
+    double val = BASE_MOVE_INTERVAL - cast<double>(this.score) * SPEED_STEP_PER_POINT;
+    return val < MIN_MOVE_INTERVAL ? MIN_MOVE_INTERVAL : val;
+}
+
+public f<double> SnakeWorld.speedPercent() {
+    double t = 1.0 - (this.moveInterval() - MIN_MOVE_INTERVAL) / (BASE_MOVE_INTERVAL - MIN_MOVE_INTERVAL);
+    if t < 0.0 { t = 0.0; }
+    if t > 1.0 { t = 1.0; }
+    return t * 100.0;
+}
+
+f<bool> SnakeWorld.spawnOnFreeCell(FoodPoint* outPoint, bool excludeFruit) {
+    Vector<FoodPoint> freeCells = Vector<FoodPoint>(cast<unsigned long>(MAX_CELLS));
+    for int y = 0; y < CELL_COUNT; y++ {
+        for int x = 0; x < CELL_COUNT; x++ {
+            if this.head.x == x && this.head.y == y { continue; }
+            if excludeFruit && this.fruit.x == x && this.fruit.y == y { continue; }
+
+            bool occupied = false;
+            for unsigned long i = 0l; i < this.tail.getSize(); i++ {
+                SnakeSegment seg = this.tail.get(i);
+                if seg.x == x && seg.y == y {
+                    occupied = true;
+                    break;
+                }
+            }
+            if !occupied {
+                freeCells.pushBack(FoodPoint{ x, y });
+            }
+        }
+    }
+
+    if freeCells.isEmpty() { return false; }
+    int idx = rl_get_random(0, cast<int>(freeCells.getSize()) - 1);
+    *outPoint = freeCells.get(cast<unsigned long>(idx));
+    return true;
+}
+
+p SnakeWorld.spawnBurst(int cellX, int cellY, int r, int g, int b, int count) {
+    double cx = (cast<double>(cellX) + 0.5) * cast<double>(CELL_SIZE);
+    double cy = (cast<double>(cellY) + 0.5) * cast<double>(CELL_SIZE);
+
+    for int i = 0; i < count; i++ {
+        double ang = cast<double>(rl_get_random(0, 6283)) / 1000.0;
+        double spd = cast<double>(rl_get_random(45, 145));
+        double life = cast<double>(rl_get_random(28, 52)) / 100.0;
+        double rad = cast<double>(rl_get_random(22, 45)) / 10.0;
+        this.particles.pushBack(Particle{
+            cx, cy,
+            cos(ang) * spd,
+            sin(ang) * spd,
+            life, life,
+            rad,
+            r, g, b
+        });
+    }
+}
+
+p SnakeWorld.spawnPopup(int cellX, int cellY, int points, bool isBonus) {
+    this.popups.pushBack(FloatingText{
+        (cast<double>(cellX) + 0.5) * cast<double>(CELL_SIZE),
+        cast<double>(cellY * CELL_SIZE),
+        0.75, 0.75,
+        points,
+        isBonus
+    });
+}
+
+public p SnakeWorld.update(double dt, StepEvents* events) {
+    events.ateFruit = false;
+    events.ateBonus = false;
+    events.crashed = false;
+    events.won = false;
+    this.elapsedTime += dt;
+
+    if this.shakeTimer > 0.0 {
+        this.shakeTimer -= dt;
+        if this.shakeTimer < 0.0 { this.shakeTimer = 0.0; }
+    }
+
+    for long i = cast<long>(this.particles.getSize()) - 1l; i >= 0l; i-- {
+        unsigned long idx = cast<unsigned long>(i);
+        Particle pt = this.particles.get(idx);
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.94;
+        pt.vy *= 0.94;
+        pt.life -= dt;
+        if pt.life <= 0.0 {
+            this.particles.removeAt(idx);
+        } else {
+            this.particles[idx] = pt;
+        }
+    }
+
+    for long i = cast<long>(this.popups.getSize()) - 1l; i >= 0l; i-- {
+        unsigned long idx = cast<unsigned long>(i);
+        FloatingText ft = this.popups.get(idx);
+        ft.y -= 28.0 * dt;
+        ft.life -= dt;
+        if ft.life <= 0.0 {
+            this.popups.removeAt(idx);
+        } else {
+            this.popups[idx] = ft;
+        }
+    }
+
+    if this.gameOver || this.victory { return; }
+    if this.dir == Direction::STOP && this.inputCount == 0 { return; }
+
+    if this.dir != Direction::STOP {
+        if !this.bonusActive {
+            this.bonusSpawnTimer -= dt;
+            if this.bonusSpawnTimer <= 0.0 {
+                if this.spawnOnFreeCell(&this.bonusFruit, true) {
+                    this.bonusActive = true;
+                    this.bonusTimer = BONUS_LIFETIME_SEC;
+                } else {
+                    this.bonusSpawnTimer = cast<double>(rl_get_random(BONUS_MIN_DELAY_SEC, BONUS_MAX_DELAY_SEC));
+                }
+            }
+        } else {
+            this.bonusTimer -= dt;
+            if this.bonusTimer <= 0.0 {
+                this.bonusActive = false;
+                this.bonusSpawnTimer = cast<double>(rl_get_random(BONUS_MIN_DELAY_SEC, BONUS_MAX_DELAY_SEC));
+            }
+        }
+    }
+
+    this.moveTimer += dt;
+    if this.dir != Direction::STOP && this.moveTimer < this.moveInterval() { return; }
+    this.moveTimer = 0.0;
+
+    if this.inputCount > 0 {
+        this.dir = this.inputQueue[0];
+        if this.inputCount > 1 {
+            this.inputQueue[0] = this.inputQueue[1];
+        }
+        this.inputCount--;
+    }
+
+    if this.dir == Direction::STOP { return; }
+
+    int nextX = this.head.x;
+    int nextY = this.head.y;
+    if this.dir == Direction::LEFT { nextX--; }
+    else if this.dir == Direction::RIGHT { nextX++; }
+    else if this.dir == Direction::UP { nextY--; }
+    else if this.dir == Direction::DOWN { nextY++; }
+
+    if this.mode == GameMode::WRAP {
+        if nextX < 0 { nextX = CELL_COUNT - 1; }
+        else if nextX >= CELL_COUNT { nextX = 0; }
+        if nextY < 0 { nextY = CELL_COUNT - 1; }
+        else if nextY >= CELL_COUNT { nextY = 0; }
+    } else {
+        if nextX < 0 || nextX >= CELL_COUNT || nextY < 0 || nextY >= CELL_COUNT {
+            this.gameOver = true;
+            this.shakeTimer = 0.28;
+            events.crashed = true;
+            this.spawnBurst(this.head.x, this.head.y, 235, 70, 70, 18);
+            return;
+        }
+    }
+
+    bool ateFruit = (nextX == this.fruit.x && nextY == this.fruit.y);
+    bool ateBonus = (this.bonusActive && nextX == this.bonusFruit.x && nextY == this.bonusFruit.y);
+    bool growing = ateFruit || ateBonus;
+
+    this.head.dir = this.dir;
+    unsigned long tailLen = this.tail.getSize();
+    SnakeSegment prevTailEnd = tailLen > 0l ? this.tail.get(tailLen - 1l) : this.head;
+    SnakeSegment carry = this.head;
+    for unsigned long i = 0l; i < tailLen; i++ {
+        SnakeSegment tmp = this.tail.get(i);
+        this.tail[i] = carry;
+        carry = tmp;
+    }
+    if growing {
+        this.tail.pushBack(prevTailEnd);
+    }
+
+    this.head.x = nextX;
+    this.head.y = nextY;
+
+    for unsigned long i = 0l; i < this.tail.getSize(); i++ {
+        SnakeSegment seg = this.tail.get(i);
+        if seg.x == this.head.x && seg.y == this.head.y {
+            this.gameOver = true;
+            this.shakeTimer = 0.28;
+            events.crashed = true;
+            this.spawnBurst(this.head.x, this.head.y, 235, 70, 70, 18);
+            return;
+        }
+    }
+
+    if ateFruit {
+        this.score += REGULAR_FRUIT_POINTS;
+        events.ateFruit = true;
+        this.spawnBurst(this.fruit.x, this.fruit.y, 230, 55, 65, 14);
+        this.spawnPopup(this.fruit.x, this.fruit.y, REGULAR_FRUIT_POINTS, false);
+        if !this.spawnOnFreeCell(&this.fruit, false) {
+            this.victory = true;
+            events.won = true;
+            return;
+        }
+    }
+
+    if ateBonus {
+        this.score += BONUS_FRUIT_POINTS;
+        events.ateBonus = true;
+        this.bonusActive = false;
+        this.bonusSpawnTimer = cast<double>(rl_get_random(BONUS_MIN_DELAY_SEC, BONUS_MAX_DELAY_SEC));
+        this.spawnBurst(this.bonusFruit.x, this.bonusFruit.y, 255, 210, 60, 22);
+        this.spawnPopup(this.bonusFruit.x, this.bonusFruit.y, BONUS_FRUIT_POINTS, true);
+    }
+}

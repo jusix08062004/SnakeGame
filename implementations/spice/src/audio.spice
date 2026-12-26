@@ -1,0 +1,50 @@
+ext p rl_audio_update();
+ext p rl_audio_start_music();
+ext p rl_audio_pause_music();
+ext p rl_audio_resume_music();
+ext p rl_audio_stop_music();
+ext p rl_audio_play_eat();
+ext p rl_audio_play_gameover();
+ext p rl_audio_set_volume(double);
+
+public type AudioManager struct {
+    bool hasPlayedGameOver = false
+    public bool muted = false
+}
+
+public p AudioManager.update() {
+    rl_audio_update();
+}
+
+public p AudioManager.startMusic() {
+    this.hasPlayedGameOver = false;
+    rl_audio_start_music();
+}
+
+public p AudioManager.pauseMusic() {
+    rl_audio_pause_music();
+}
+
+public p AudioManager.resumeMusic() {
+    rl_audio_resume_music();
+}
+
+public p AudioManager.stopMusic() {
+    rl_audio_stop_music();
+}
+
+public p AudioManager.playEat() {
+    rl_audio_play_eat();
+}
+
+public p AudioManager.playGameOver() {
+    if !this.hasPlayedGameOver {
+        rl_audio_play_gameover();
+        this.hasPlayedGameOver = true;
+    }
+}
+
+public p AudioManager.toggleMute() {
+    this.muted = !this.muted;
+    rl_audio_set_volume(this.muted ? 0.0 : 1.0);
+}

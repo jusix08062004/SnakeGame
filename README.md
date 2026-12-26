@@ -1,0 +1,90 @@
+# 🐍 SnakeGame — 6 Languages, 1 Architecture (raylib 5.5.0)
+
+[![CI](https://github.com/jusix08062004/SnakeGame/actions/workflows/ci.yml/badge.svg)](https://github.com/jusix08062004/SnakeGame/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jusix08062004/SnakeGame?color=22b14c)](https://github.com/jusix08062004/SnakeGame/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Docs & Pages](https://img.shields.io/badge/GitHub%20Pages-Live-brightgreen)](https://jusix08062004.github.io/SnakeGame/)
+
+> **Автор проекта:** **JusiX** ([@jusix08062004](https://github.com/jusix08062004))
+
+Классическая 2D-аркада «Змейка» на базе **raylib 5.5.0**, реализованная по единой модульной архитектуре на **шести языках программирования**: **C++20**, **C# (.NET 10)**, **C3**, **Spice**, **PascalABC.NET** и **Raku++**.
+
+---
+
+## ✨ Возможности
+
+- **Единая модульная архитектура**: чёткое разделение на `Config` / `World` (чистая симуляция) / `Storage` / `Audio` / `Renderer` / `Game`.
+- **2-слотовая очередь ввода (`InputQueue`)**: отзывчивое управление без мгновенного суицида на 180° и без потери быстрых двойных поворотов.
+- **Безопасный старт и движение хвоста**: блокировка первого шага вниз в свой хвост, корректное освобождение хвостовой клетки до проверки коллизий.
+- **Два режима игры (`[TAB]` в меню)**:
+  - `WRAP` — телепортация через края поля (`highscore.txt`).
+  - `WALLS` — классические смертельные стены с красной рамкой (`highscore_walls.txt`).
+- **HD бесшовный спрайт-шит (`432×432`)**: тайлы `128×128` с `8px` экструзией границ, симметричным цилиндрическим затенением и отсутствием швов при любых поворотах.
+- **Game Feel & Эффекты**: пульсация фруктов, золотой бонусный фрукт (`+30`) с таймером и свечением, частицы, всплывающие `+10`/`+30`, *screen shake* при столкновении, экран победы (`VICTORY`) при заполнении поля `20×20`.
+- **Автономные ресурсы и иконки**: все текстуры, звуки, музыка и иконка окна (`snake.ico` / `snake.png`) вшиты в исполняемые модули.
+
+---
+
+## 🧩 Реализации по языкам
+
+| Язык | Папка | Связывание с raylib | Встраивание ресурсов | Выход |
+|---|---|---|---|---|
+| **C++20** | [`implementations/cpp`](implementations/cpp) | Статическая `raylib.lib` (MSVC v145) | Win32 `RCDATA` (`Resource.rc`) | `SnakeGame.exe` |
+| **C# (.NET 10)** | [`implementations/csharp`](implementations/csharp) | `Raylib-cs 8.0.0` (NuGet) | `.NET EmbeddedResource` | `SnakeGame C#.exe` |
+| **C3** | [`implementations/c3`](implementations/c3) | Прямой C ABI (`extern fn` + `raylib.lib`) | `$embed(...)` + `app.res` | `snake_c3.exe` |
+| **Spice** | [`implementations/spice`](implementations/spice) | C-мост `raylib_bridge.c` + `raylibdll.lib` | C byte-массивы (`assets_data.c`) + `app.o` | `SnakeGame-Spice.exe` |
+| **PascalABC.NET** | [`implementations/pascalabc`](implementations/pascalabc) | Прямой P/Invoke к `raylib.dll` (x64) | `{$resource ...}` + `{$mainresource}` | `SnakeGame.exe` |
+| **Raku++** | [`implementations/rakupp`](implementations/rakupp) | `NativeCall` + `raylib_raku_bridge.dll` | Вшито в bridge DLL (`assets_data.c`) | `SnakeGame.raku` + `run.bat` |
+
+---
+
+## 🎮 Управление
+
+| Клавиша | Действие |
+|---|---|
+| `W A S D` / `Стрелки` | Движение змейки (буферизуется до 2 поворотов вперёд) |
+| `TAB` *(в меню)* | Переключение режима: `WRAP` / `WALLS` |
+| `ENTER` / `SPACE` | Старт / Перезапуск / Снятие с паузы |
+| `P` / `ESC` *(в игре)* | Пауза / Продолжить |
+| `M` *(на паузе / после игры)* | Возврат в главное меню |
+| `V` | Включить / выключить звук (`[MUTE]` / `[SND]`) |
+| `F11` | Полноэкранный режим (Borderless Windowed) |
+| `ESC` *(в меню)* | Выход из игры |
+
+---
+
+## 🛠️ Общая сборка
+
+В корне проекта находятся скрипты [`build.ps1`](build.ps1) и [`build.bat`](build.bat):
+
+```powershell
+# Собрать все доступные языки (Release x64)
+.\build.ps1
+
+# Собрать конкретный язык (cpp, csharp, c3, spice, pascalabc, rakupp)
+.\build.ps1 -Target c3
+
+# Собрать все цели и упаковать релизные архивы в dist/
+.\build.ps1 -Target all -Package
+```
+
+Или двойным кликом / из `cmd`:
+
+```bat
+build.bat -Target all -Package
+```
+
+---
+
+## 📚 Документация
+
+- [Веб-страница проекта (GitHub Pages)](https://jusix08062004.github.io/SnakeGame/)
+- [Архитектура и формат спрайт-шита](docs/ARCHITECTURE.md)
+- [Руководство по каждой языковой реализации](docs/LANGUAGES.md)
+
+---
+
+## 📄 Лицензия
+
+Распространяется под лицензией [MIT](LICENSE).  
+© 2026 **JusiX** ([@jusix08062004](https://github.com/jusix08062004))

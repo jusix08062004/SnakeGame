@@ -1,0 +1,35 @@
+# Build outputs & binaries
+dist/
+build/
+**/build/
+**/bin/
+**/obj/
+**/x64/
+**/Debug/
+**/Release/
+**/.vs/
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.obj
+*.tlog
+*.lastbuildstate
+*.log
+
+# Keep shared raylib binaries in repo
+!shared/raylib/lib/x64/raylib.lib
+!shared/raylib/lib/x64/raylibdll.lib
+!shared/raylib/lib/x64/raylib.dll
+
+# Packages & runtime data
+implementations/cpp/packages/
+**/include/
+!shared/raylib/include/
+**/libs/
+**/*.pcu
+highscore.txt
+highscore_walls.txt
+.vscode/
