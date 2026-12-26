@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnakeGame — 11 Languages on raylib | JusiX</title>
+  <title>SnakeGame v1.2.0 — 11 Languages on raylib | JusiX</title>
   <link rel="icon" type="image/png" href="assets/snake.png" />
   <style>
     :root {
@@ -24,8 +24,14 @@
       color: var(--text);
       line-height: 1.6;
     }
-    .container { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; }
-    header { text-align: center; margin-bottom: 52px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 36px 24px 80px; }
+    .topbar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #05150a; border-color: var(--accent-2); }
+    header { text-align: center; margin-bottom: 48px; }
     .hero-icon {
       width: 84px; height: 84px; border-radius: 20px;
       background: var(--surface-2); border: 1px solid var(--border);
@@ -33,7 +39,7 @@
       box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
     h1 { font-size: 2.8rem; letter-spacing: -0.02em; color: var(--accent-2); }
-    .subtitle { color: var(--muted); font-size: 1.15rem; margin-top: 10px; }
+    .subtitle { color: var(--muted); font-size: 1.15rem; margin-top: 10px; max-width: 760px; margin-inline: auto; }
     .author-pill {
       display: inline-block; margin-top: 16px; padding: 6px 14px;
       border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
@@ -84,105 +90,114 @@
 </head>
 <body>
   <div class="container">
+    <div class="topbar">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
+    </div>
+
     <header>
       <img class="hero-icon" src="assets/snake.png" alt="SnakeGame Icon" />
       <h1>SnakeGame Multi-Language</h1>
-      <p class="subtitle">Одна 2D-аркада на <strong>raylib</strong> (<code>BINDINGS.md</code>) — 11 языков программирования, единая архитектура и бесшовный HD-арт</p>
-      <a class="author-pill" href="https://github.com/jusix08062004">Автор: JusiX (@jusix08062004)</a>
+      <p class="subtitle" data-en="One 2D arcade Snake game powered by <strong>raylib</strong> (<code>BINDINGS.md</code>) — 11 programming languages, unified modular architecture, instant startup, and seamless HD sprites." data-ru="Одна 2D-аркада «Змейка» на <strong>raylib</strong> (<code>BINDINGS.md</code>) — 11 языков программирования, единая модульная архитектура, мгновенный запуск и бесшовный HD-арт.">One 2D arcade Snake game powered by <strong>raylib</strong> (<code>BINDINGS.md</code>) — 11 programming languages, unified modular architecture, instant startup, and seamless HD sprites.</p>
+      <a class="author-pill" href="https://github.com/jusix08062004" data-en="Author: JusiX (@jusix08062004) · v1.2.0" data-ru="Автор: JusiX (@jusix08062004) · v1.2.0">Author: JusiX (@jusix08062004) · v1.2.0</a>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/jusix08062004/SnakeGame/releases/latest">Скачать релиз v1.2.0</a>
-        <a class="btn btn-secondary" href="https://github.com/jusix08062004/SnakeGame">Открыть на GitHub</a>
-        <a class="btn btn-secondary" href="ARCHITECTURE.md">Архитектура</a>
+        <a class="btn btn-primary" href="https://github.com/jusix08062004/SnakeGame/releases/latest" data-en="Download Release v1.2.0" data-ru="Скачать релиз v1.2.0">Download Release v1.2.0</a>
+        <a class="btn btn-secondary" href="https://github.com/jusix08062004/SnakeGame" data-en="GitHub Repository" data-ru="Репозиторий GitHub">GitHub Repository</a>
+        <a class="btn btn-secondary" href="https://github.com/jusix08062004/SnakeGame/blob/main/README-RU.md">README-RU</a>
+        <a class="btn btn-secondary" href="https://github.com/jusix08062004/SnakeGame/blob/main/docs/ARCHITECTURE.md" data-en="Architecture" data-ru="Архитектура">Architecture</a>
       </div>
     </header>
 
     <section>
-      <h2>Одиннадцать реализаций</h2>
+      <h2 data-en="11 Language Implementations" data-ru="Одиннадцать реализаций">11 Language Implementations</h2>
       <div class="grid">
         <div class="card">
           <h3>C++20</h3>
-          <p>Нативная сборка MSVC v145 (Debug &amp; Release x64), RAII-подсистемы и Win32 RCDATA-ресурсы со статической линковкой raylib.</p>
-          <span class="tag">implementations/cpp</span>
+          <p data-en="Native MSVC v145 build (Debug &amp; Release x64), RAII subsystems, Win32 RCDATA assets, and static raylib 5.5.0 linking." data-ru="Нативная сборка MSVC v145 (Debug &amp; Release x64), RAII-подсистемы, Win32 RCDATA-ресурсы и статическая линковка raylib 5.5.0.">Native MSVC v145 build (Debug &amp; Release x64), RAII subsystems, Win32 RCDATA assets, and static raylib 5.5.0 linking.</p>
+          <span class="tag">implementations/cpp · SnakeGame-CPP.exe</span>
         </div>
         <div class="card">
           <h3>C# (.NET 10)</h3>
-          <p>Детерминированный <code>IDisposable</code>, безопасное хранилище рекордов и встроенные ресурсы через <code>Raylib-cs 8.0.0</code>.</p>
-          <span class="tag">implementations/csharp</span>
+          <p data-en="Deterministic <code>IDisposable</code> cleanup, embedded resources, app icon, and safe high scores using official <code>Raylib-cs 8.0.0</code>." data-ru="Детерминированный <code>IDisposable</code>, встроенные ресурсы, иконка приложения и безопасное хранилище рекордов на <code>Raylib-cs 8.0.0</code>.">Deterministic <code>IDisposable</code> cleanup, embedded resources, app icon, and safe high scores using official <code>Raylib-cs 8.0.0</code>.</p>
+          <span class="tag">implementations/csharp · SnakeGame C#.exe</span>
         </div>
         <div class="card">
           <h3>C3</h3>
-          <p>Официальный биндинг <code>raylib55.c3l</code> (<code>c3lang/vendor</code>), компиляция через LLVM, ассеты через <code>$embed</code> и <code>@winmain</code>.</p>
-          <span class="tag">implementations/c3</span>
+          <p data-en="Official <code>raylib55.c3l</code> binding (<code>c3lang/vendor</code>), LLVM codegen, <code>$embed</code> assets, and window icon via <code>@winmain</code>." data-ru="Официальный биндинг <code>raylib55.c3l</code> (<code>c3lang/vendor</code>), сборка LLVM, ассеты <code>$embed</code> и иконка через <code>@winmain</code>.">Official <code>raylib55.c3l</code> binding (<code>c3lang/vendor</code>), LLVM codegen, <code>$embed</code> assets, and window icon via <code>@winmain</code>.</p>
+          <span class="tag">implementations/c3 · SnakeGame-C3.exe</span>
         </div>
         <div class="card">
           <h3>Spice</h3>
-          <p>Модульная архитектура на Spice 0.29+ с тонким C-мостом и вшитыми байтовыми ресурсами.</p>
-          <span class="tag">implementations/spice</span>
+          <p data-en="Modular Spice 0.29+ implementation with thin C ABI bridge, embedded byte arrays, and Win32 version resources." data-ru="Модульная реализация на Spice 0.29+ с тонким C-мостом, вшитыми байтовыми ресурсами и Win32 метаданными.">Modular Spice 0.29+ implementation with thin C ABI bridge, embedded byte arrays, and Win32 version resources.</p>
+          <span class="tag">implementations/spice · SnakeGame-Spice.exe</span>
         </div>
         <div class="card">
           <h3>PascalABC.NET</h3>
-          <p>Прямой P/Invoke к <code>raylib.dll</code> (x64) с бинарно-совместимыми структурами, <code>{$resource}</code> и иконкой приложения.</p>
-          <span class="tag">implementations/pascalabc</span>
+          <p data-en="Direct 64-bit P/Invoke bindings to <code>raylib.dll</code>, binary-compatible structs, <code>{$resource}</code> assets, and EXE icon." data-ru="Прямой P/Invoke к <code>raylib.dll</code> (x64) с бинарно-совместимыми структурами, <code>{$resource}</code> и иконкой приложения.">Direct 64-bit P/Invoke bindings to <code>raylib.dll</code>, binary-compatible structs, <code>{$resource}</code> assets, and EXE icon.</p>
+          <span class="tag">implementations/pascalabc · SnakeGame-PascalABC.exe</span>
         </div>
         <div class="card">
           <h3>Raku++</h3>
-          <p>Модульная игра на Raku++ 5.13 с <code>NativeCall</code> через <code>libffi-8.dll</code> и нативной bridge-библиотекой.</p>
-          <span class="tag">implementations/rakupp</span>
+          <p data-en="Modular Raku++ 5.13 game using <code>NativeCall</code> over a compiled bridge DLL plus GUI launcher with embedded icon." data-ru="Модульная игра на Raku++ 5.13 через <code>NativeCall</code> к bridge DLL и нативный GUI-лаунчер с иконкой.">Modular Raku++ 5.13 game using <code>NativeCall</code> over a compiled bridge DLL plus GUI launcher with embedded icon.</p>
+          <span class="tag">implementations/rakupp · SnakeGame-RakuPP.exe</span>
         </div>
         <div class="card">
           <h3>Zig</h3>
-          <p>Нативный релиз на Zig 0.17.1 с официальным <code>raylib-zig</code> (<code>-OReleaseFast</code>) и вшитыми через <code>@embedFile</code> ассетами.</p>
-          <span class="tag">implementations/zig</span>
+          <p data-en="Official <code>raylib-zig</code> binding with <code>-OReleaseFast</code>, <code>@embedFile</code> resources, pre-baked textures, and COFF icon." data-ru="Официальный биндинг <code>raylib-zig</code> в режиме <code>-OReleaseFast</code>, ассеты <code>@embedFile</code> и вшитая иконка.">Official <code>raylib-zig</code> binding with <code>-OReleaseFast</code>, <code>@embedFile</code> resources, pre-baked textures, and COFF icon.</p>
+          <span class="tag">implementations/zig · SnakeGame-Zig.exe</span>
         </div>
         <div class="card">
           <h3>Lua (ReiLua)</h3>
-          <p>Модульная реализация на Lua на базе официального рантайма <code>ReiLua</code> с коллбэками <code>RL.config / init / update / draw</code>.</p>
-          <span class="tag">implementations/lua</span>
+          <p data-en="Built on official <code>ReiLua</code> runtime (<code>RL.config / init / update / draw</code>) with PE-stamped snake icon and version metadata." data-ru="Официальный рантайм <code>ReiLua</code> (<code>RL.config / init / update / draw</code>) с вшитой в PE-ресурсы иконкой и метаданными версии.">Built on official <code>ReiLua</code> runtime (<code>RL.config / init / update / draw</code>) with PE-stamped snake icon and version metadata.</p>
+          <span class="tag">implementations/lua · SnakeGame-Lua.exe</span>
         </div>
         <div class="card">
           <h3>Go (raylib-go)</h3>
-          <p>Единый статический <code>.exe</code> через <code>github.com/gen2brain/raylib-go</code>, <code>//go:embed</code> ассеты и иконку <code>.syso</code>.</p>
-          <span class="tag">implementations/go</span>
+          <p data-en="Single static executable using official <code>raylib-go v0.63.0</code>, <code>//go:embed</code> assets, and <code>.syso</code> icon/metadata." data-ru="Единый статический <code>.exe</code> через официальный <code>raylib-go v0.63.0</code>, <code>//go:embed</code> и иконку <code>.syso</code>.">Single static executable using official <code>raylib-go v0.63.0</code>, <code>//go:embed</code> assets, and <code>.syso</code> icon/metadata.</p>
+          <span class="tag">implementations/go · SnakeGame-Go.exe</span>
         </div>
         <div class="card">
           <h3>Rust (raylib-rs)</h3>
-          <p>Нативная сборка на крейте <code>raylib 5.5</code> с <code>include_bytes!</code>, <code>winresource</code> и ленивой аудио-инициализацией.</p>
-          <span class="tag">implementations/rust</span>
+          <p data-en="Safe Rust build on <code>raylib 5.5</code> crate with <code>include_bytes!</code> assets, <code>winresource</code> metadata, and lazy audio init." data-ru="Сборка на крейте <code>raylib 5.5</code> (<code>raylib-rs</code>) с <code>include_bytes!</code>, ресурсами <code>winresource</code> и ленивой инициализацией аудио.">Safe Rust build on <code>raylib 5.5</code> crate with <code>include_bytes!</code> assets, <code>winresource</code> metadata, and lazy audio init.</p>
+          <span class="tag">implementations/rust · SnakeGame-Rust.exe</span>
         </div>
         <div class="card">
           <h3>Python (pyray)</h3>
-          <p>Официальный биндинг <code>raylib-python-cffi</code> (<code>pyray</code>), предзапечённые поверхности и запуск без консоли через <code>.pyw</code>.</p>
-          <span class="tag">implementations/python</span>
+          <p data-en="Official <code>raylib-python-cffi</code> binding with pre-baked textures, <code>.pyw</code> support, and GUI launcher with icon." data-ru="Официальный биндинг <code>raylib-python-cffi</code> (<code>pyray</code>), предзапечённые поверхности и GUI-лаунчер с иконкой.">Official <code>raylib-python-cffi</code> binding with pre-baked textures, <code>.pyw</code> support, and GUI launcher with icon.</p>
+          <span class="tag">implementations/python · SnakeGame-Python.exe</span>
         </div>
       </div>
     </section>
 
     <section>
-      <h2>Архитектура и HD Спрайт-шит</h2>
+      <h2 data-en="Architecture &amp; Seamless HD Atlas" data-ru="Архитектура и HD Спрайт-шит">Architecture &amp; Seamless HD Atlas</h2>
       <div class="arch-box">
         <img class="atlas" src="assets/snake_body.png" alt="432x432 Snake Sprite Sheet" />
-        <pre>Entry Point (main / Main / @winmain)
- └─ SnakeGame (Orchestrator &amp; State Machine)
+        <pre>Entry Point (main / Main / @winmain / RL.init)
+ └─ SnakeGame (State Machine, Lazy Audio Init, VSync + Icon)
      ├─ SnakeWorld        (2-slot InputQueue, WRAP/WALLS, Particles, Popups)
-     ├─ HighScoreStorage  (Safe per-mode persistence)
-     ├─ AudioManager      (Music stream, Eat/Crash SFX, Mute [V])
-     └─ Renderer          (600x640 RenderTexture2D + Letterbox + 8px padded 432x432 Atlas)</pre>
+     ├─ HighScoreStorage  (Safe per-mode persistence: WRAP &amp; WALLS)
+     ├─ AudioManager      (Lazy MP3 stream + WAV SFX, Mute [V])
+     └─ Renderer          (Pre-baked Menu/Board + 600x640 Canvas + 432x432 Atlas)</pre>
       </div>
     </section>
 
     <section>
-      <h2>Управление</h2>
+      <h2 data-en="Controls" data-ru="Управление">Controls</h2>
       <table>
         <thead>
-          <tr><th>Клавиша</th><th>Действие</th></tr>
+          <tr>
+            <th data-en="Key" data-ru="Клавиша">Key</th>
+            <th data-en="Action" data-ru="Действие">Action</th>
+          </tr>
         </thead>
         <tbody>
-          <tr><td><code>W A S D</code> / <code>Стрелки</code></td><td>Направление движения (2-слотовый буфер поворотов)</td></tr>
-          <tr><td><code>TAB</code> (в меню)</td><td>Режим <code>WRAP</code> (без стен) или <code>WALLS</code> (стены)</td></tr>
-          <tr><td><code>ENTER</code> / <code>SPACE</code></td><td>Старт / Перезапуск / Снятие с паузы</td></tr>
-          <tr><td><code>P</code> / <code>ESC</code></td><td>Пауза / Назад в меню / Выход (из меню)</td></tr>
-          <tr><td><code>V</code></td><td>Включить / выключить звук (<code>MUTE</code>)</td></tr>
-          <tr><td><code>F11</code></td><td>Полноэкранный режим</td></tr>
+          <tr><td><code>W A S D</code> / <code>Arrows</code></td><td data-en="Move snake (2-slot turn buffer)" data-ru="Направление движения (2-слотовый буфер поворотов)">Move snake (2-slot turn buffer)</td></tr>
+          <tr><td><code>TAB</code> (Menu)</td><td data-en="Switch mode: WRAP or WALLS" data-ru="Режим WRAP (без стен) или WALLS (стены)">Switch mode: WRAP or WALLS</td></tr>
+          <tr><td><code>ENTER</code> / <code>SPACE</code></td><td data-en="Start / Play Again / Resume" data-ru="Старт / Перезапуск / Снятие с паузы">Start / Play Again / Resume</td></tr>
+          <tr><td><code>P</code> / <code>ESC</code></td><td data-en="Pause / Back to Menu / Exit (from Menu)" data-ru="Пауза / Назад в меню / Выход (из меню)">Pause / Back to Menu / Exit (from Menu)</td></tr>
+          <tr><td><code>V</code></td><td data-en="Toggle Mute ([MUTE] / [SND])" data-ru="Включить / выключить звук (MUTE)">Toggle Mute ([MUTE] / [SND])</td></tr>
+          <tr><td><code>F11</code></td><td data-en="Borderless Fullscreen" data-ru="Полноэкранный режим">Borderless Fullscreen</td></tr>
         </tbody>
       </table>
     </section>
@@ -191,5 +206,16 @@
       <p>MIT License © 2026 <strong>JusiX</strong> (<a href="https://github.com/jusix08062004">@jusix08062004</a>)</p>
     </footer>
   </div>
+
+  <script>
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+      document.querySelectorAll('[data-' + lang + ']').forEach(function (el) {
+        el.innerHTML = el.getAttribute('data-' + lang);
+      });
+    }
+  </script>
 </body>
 </html>
